@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->enum('role', ['admin', 'pembina', 'ormawa'])->default('ormawa');
+            $table->string('no_hp', 20)->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
