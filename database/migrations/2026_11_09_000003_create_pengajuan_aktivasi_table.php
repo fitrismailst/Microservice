@@ -13,17 +13,16 @@ return new class extends Migration
     {
         Schema::create('pengajuan_aktivasi', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('ormawa_id')->constrained('ormawa')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('ormawa_id')->constrained('ormawa')->cascadeOnDelete();
+            $table->string('jabatan');
             $table->string('periode', 20);
-            $table->string('file_sk')->nullable();
-            $table->string('file_struktur_organisasi')->nullable();
-            $table->text('keterangan')->nullable();
-            $table->enum('status', ['diajukan', 'revisi', 'disetujui', 'ditolak'])->default('diajukan');
-            $table->foreignId('diverifikasi_oleh')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamp('diverifikasi_at')->nullable();
+            $table->string('file_sk'); // Path file PDF SK
+            $table->enum('status', ['menunggu', 'disetujui', 'ditolak'])->default('menunggu');
+            $table->text('catatan_admin')->nullable();
             $table->timestamps();
 
+            $table->index(['user_id', 'status']);
             $table->index(['ormawa_id', 'status']);
         });
     }

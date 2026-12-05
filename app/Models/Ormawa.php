@@ -2,33 +2,35 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Ormawa extends Model
 {
-    public const STATUS_NONAKTIF = 'nonaktif';
+    use HasFactory;
 
+    public const STATUS_NONAKTIF = 'nonaktif';
     public const STATUS_AKTIF = 'aktif';
 
     /**
-     * The table associated with the model.
+     * Nama tabel yang terhubung dengan model ini.
      *
      * @var string
      */
     protected $table = 'ormawa';
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara mass-assignment.
      *
      * @var list<string>
      */
     protected $fillable = [
         'nama_ormawa',
+        'deskripsi',
         'singkatan',
         'jenis',
-        'deskripsi',
         'email',
         'logo',
         'status',
@@ -36,7 +38,7 @@ class Ormawa extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -48,17 +50,7 @@ class Ormawa extends Model
     }
 
     /**
-     * Akun user yang terhubung ke ormawa (pengurus & pembina).
-     *
-     * @return HasMany<User, $this>
-     */
-    public function users(): HasMany
-    {
-        return $this->hasMany(User::class, 'ormawa_id');
-    }
-
-    /**
-     * Riwayat pengajuan aktivasi ormawa.
+     * Riwayat semua pengajuan aktivasi untuk ormawa ini.
      *
      * @return HasMany<PengajuanAktivasi, $this>
      */
@@ -68,7 +60,7 @@ class Ormawa extends Model
     }
 
     /**
-     * Pengajuan aktivasi terbaru milik ormawa.
+     * Pengajuan aktivasi terbaru dari ormawa ini.
      *
      * @return HasOne<PengajuanAktivasi, $this>
      */
@@ -78,17 +70,17 @@ class Ormawa extends Model
     }
 
     /**
-     * Daftar pengajuan kegiatan milik ormawa.
+     * Daftar user/pengurus yang terhubung ke ormawa ini.
      *
-     * @return HasMany<PengajuanKegiatan, $this>
+     * @return HasMany<User, $this>
      */
-    public function pengajuanKegiatan(): HasMany
+    public function users(): HasMany
     {
-        return $this->hasMany(PengajuanKegiatan::class, 'ormawa_id');
+        return $this->hasMany(User::class, 'ormawa_id');
     }
 
     /**
-     * Determine whether the ormawa is currently active.
+     * Cek apakah ormawa dalam status aktif.
      */
     public function isAktif(): bool
     {

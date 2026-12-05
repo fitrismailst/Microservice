@@ -3,24 +3,63 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1e3a8a">
-    <title>Masuk | SIPENGKO</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <main class="flex min-h-screen items-center justify-center px-4 py-12">
-        <section class="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-lg shadow-slate-900/10 ring-1 ring-slate-200">
-            <header class="bg-blue-900 px-8 py-7 text-white">
-                <p class="text-sm font-semibold uppercase tracking-widest text-blue-200">SIPENGKO</p>
-                <h1 class="mt-2 text-2xl font-bold">Masuk ke akun Anda</h1>
-                <p class="mt-1 text-sm text-blue-100">Sistem Pengajuan Kegiatan Ormawa</p>
-            </header>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-            <div class="px-8 py-8">
+    <title>Masuk | {{ config('app.name', 'SIPENGKO') }}</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8">
+
+    <main class="w-full max-w-md">
+        <!-- Centered Card Container -->
+        <div class="overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-900/5 transition-all">
+
+            <!-- Card Header -->
+            <div class="bg-blue-900 px-8 py-8 text-white text-center">
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-900 font-bold text-lg shadow-sm">
+                    FT
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">SIPENGKO</h1>
+                <p class="mt-1 text-sm text-blue-200">Sistem Pengajuan &amp; Kegiatan Ormawa</p>
+                <p class="text-xs text-blue-300 font-medium">Fakultas Teknik UNUJA</p>
+            </div>
+
+            <!-- Card Body / Form Area -->
+            <div class="p-8">
+                <!-- Status Notifikasi / Alert Sukses -->
+                @if (session('status'))
+                    <div class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                <!-- Blok Alert Error Validasi / Error Login -->
                 @if ($errors->any())
-                    <div class="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-                        <p class="font-semibold">Login belum berhasil.</p>
-                        <ul class="mt-1 list-inside list-disc">
+                    <div class="mb-5 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700" role="alert">
+                        <div class="flex items-center gap-2 font-semibold text-red-800">
+                            <svg class="h-5 w-5 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            <span>Gagal Masuk:</span>
+                        </div>
+                        <ul class="mt-2 list-inside list-disc space-y-1 text-xs text-red-700">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -28,52 +67,99 @@
                     </div>
                 @endif
 
+                <!-- Form Login -->
                 <form action="{{ url('/login') }}" method="POST" class="space-y-5">
                     @csrf
 
+                    <!-- Input Email -->
                     <div>
-                        <label for="email" class="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
-                        <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            value="{{ old('email') }}"
-                            autocomplete="username"
-                            required
-                            autofocus
-                            class="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/20"
-                            placeholder="nama@kampus.ac.id"
-                        >
+                        <label for="email" class="block text-sm font-medium text-slate-700">
+                            Email
+                        </label>
+                        <div class="mt-1.5 relative">
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                value="{{ old('email') }}"
+                                required
+                                autofocus
+                                autocomplete="email"
+                                placeholder="nama@kampus.ac.id"
+                                class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition duration-150 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 @error('email') border-red-400 bg-red-50/40 text-red-900 focus:border-red-500 focus:ring-red-200 @else border-slate-300 bg-white @enderror"
+                            >
+                        </div>
                         @error('email')
-                            <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 
+                    <!-- Input Password -->
                     <div>
-                        <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
-                        <input
-                            id="password"
-                            name="password"
-                            type="password"
-                            autocomplete="current-password"
-                            required
-                            class="w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-700 focus:ring-2 focus:ring-blue-700/20"
-                            placeholder="Masukkan password"
-                        >
+                        <div class="flex items-center justify-between">
+                            <label for="password" class="block text-sm font-medium text-slate-700">
+                                Password
+                            </label>
+                        </div>
+                        <div class="mt-1.5 relative">
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                required
+                                autocomplete="current-password"
+                                placeholder="Masukkan password"
+                                class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition duration-150 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 @error('password') border-red-400 bg-red-50/40 text-red-900 focus:border-red-500 focus:ring-red-200 @else border-slate-300 bg-white @enderror"
+                            >
+                        </div>
                         @error('password')
-                            <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <button
-                        type="submit"
-                        class="w-full rounded-md bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2"
-                    >
-                        Masuk
-                    </button>
+                    <!-- Checkbox Ingat Saya -->
+                    <div class="flex items-center justify-between">
+                        <label for="remember" class="flex items-center cursor-pointer select-none">
+                            <input
+                                id="remember"
+                                name="remember"
+                                type="checkbox"
+                                {{ old('remember') ? 'checked' : '' }}
+                                class="h-4 w-4 rounded border-slate-300 text-blue-900 focus:ring-blue-800"
+                            >
+                            <span class="ml-2 text-xs text-slate-600">Ingat saya di perangkat ini</span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button
+                            type="submit"
+                            class="w-full rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2 active:bg-blue-950 cursor-pointer"
+                        >
+                            Masuk ke Akun
+                        </button>
+                    </div>
                 </form>
+
+                <!-- Footer Info & Link Registrasi -->
+                <div class="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-600 space-y-2">
+                    <p>
+                        Belum punya akun?
+                        <a href="{{ url('/register') }}" class="font-semibold text-orange-600 hover:text-orange-700 hover:underline">
+                            Daftar
+                        </a>
+                    </p>
+                    <p class="text-slate-400">Kendala akun Ormawa? Hubungi <span class="font-medium text-slate-600">Admin Kemahasiswaan</span></p>
+                </div>
             </div>
-        </section>
+        </div>
+
+        <!-- Copyright -->
+        <p class="mt-6 text-center text-xs text-slate-400">
+            &copy; {{ date('Y') }} SIPENGKO - Fakultas Teknik Universitas Nurul Jadid
+        </p>
     </main>
+
 </body>
 </html>

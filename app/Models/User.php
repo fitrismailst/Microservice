@@ -17,34 +17,28 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     public const ROLE_MAHASISWA = 'mahasiswa';
-
+    public const ROLE_PENGURUS = 'pengurus';
     public const ROLE_ADMIN = 'admin';
-
     public const ROLE_PEMBINA = 'pembina';
-
-    public const ROLE_DPM_F = 'dpm_f';
-
+    public const ROLE_DPM = 'dpm';
     public const ROLE_DEKAN = 'dekan';
 
-    public const ROLE_BAUAK = 'bauak';
-
-    public const ROLE_ORMAWA = 'ormawa';
-
     /**
-     * The table associated with the model.
+     * Nama tabel yang terhubung dengan model ini.
      *
      * @var string
      */
     protected $table = 'users';
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara mass-assignment.
      *
      * @var list<string>
      */
     protected $fillable = [
         'name',
         'email',
+        'nim',
         'password',
         'role',
         'ormawa_id',
@@ -52,7 +46,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Atribut yang disembunyikan saat serialisasi array / JSON.
      *
      * @var list<string>
      */
@@ -62,7 +56,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -75,7 +69,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Ormawa tempat user bernaung (untuk role ormawa / pembina / mahasiswa).
+     * Relasi ke Ormawa tempat pengurus/anggota bernaung.
      *
      * @return BelongsTo<Ormawa, $this>
      */
@@ -85,7 +79,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Pengajuan aktivasi yang diajukan oleh user.
+     * Relasi ke daftar pengajuan aktivasi akun yang diajukan oleh user ini.
      *
      * @return HasMany<PengajuanAktivasi, $this>
      */
@@ -95,124 +89,58 @@ class User extends Authenticatable
     }
 
     /**
-     * Pengajuan kegiatan yang diajukan oleh user.
-     *
-     * @return HasMany<PengajuanKegiatan, $this>
-     */
-    public function pengajuanKegiatan(): HasMany
-    {
-        return $this->hasMany(PengajuanKegiatan::class, 'user_id');
-    }
-
-    /**
-     * Pengajuan aktivasi yang diverifikasi oleh user (admin).
-     *
-     * @return HasMany<PengajuanAktivasi, $this>
-     */
-    public function verifikasiAktivasi(): HasMany
-    {
-        return $this->hasMany(PengajuanAktivasi::class, 'diverifikasi_oleh');
-    }
-
-    /**
-     * Pengajuan kegiatan yang diverifikasi oleh user (admin / pembina).
-     *
-     * @return HasMany<PengajuanKegiatan, $this>
-     */
-    public function verifikasiKegiatan(): HasMany
-    {
-        return $this->hasMany(PengajuanKegiatan::class, 'diverifikasi_oleh');
-    }
-
-    /**
-     * Catatan revisi yang dibuat oleh user (reviewer).
-     *
-     * @return HasMany<LogRevisi, $this>
-     */
-    public function logRevisi(): HasMany
-    {
-        return $this->hasMany(LogRevisi::class, 'user_id');
-    }
-
-    /**
-     * Check whether the user has one of the specified roles (case-insensitive).
-     *
-     * @param  string  ...$roles
+     * Helper untuk memeriksa apakah user memiliki salah satu dari role yang ditentukan.
      */
     public function hasRole(string ...$roles): bool
     {
-        $currentRole = strtolower($this->role ?? '');
-        $allowedRoles = array_map('strtolower', $roles);
-
-        if (in_array($currentRole, $allowedRoles, true)) {
-            return true;
-        }
-
-        // Kompatibilitas: role 'ormawa' dan 'mahasiswa' dapat saling beririsan
-        if ($currentRole === self::ROLE_ORMAWA && in_array(self::ROLE_MAHASISWA, $allowedRoles, true)) {
-            return true;
-        }
-
-        if ($currentRole === self::ROLE_MAHASISWA && in_array(self::ROLE_ORMAWA, $allowedRoles, true)) {
-            return true;
-        }
-
-        return false;
+        return in_array(strtolower($this->role ?? ''), array_map('strtolower', $roles), true);
     }
 
     /**
-     * Determine whether the user has the mahasiswa role.
+     * Cek apakah user adalah Mahasiswa.
      */
     public function isMahasiswa(): bool
     {
-        return $this->hasRole(self::ROLE_MAHASISWA, self::ROLE_ORMAWA);
+        return $this->role === self::ROLE_MAHASISWA;
     }
 
     /**
-     * Determine whether the user has the admin role.
+     * Cek apakah user adalah Pengurus Ormawa.
+     */
+    public function isPengurus(): bool
+    {
+        return $this->role === self::ROLE_PENGURUS;
+    }
+
+    /**
+     * Cek apakah user adalah Admin.
      */
     public function isAdmin(): bool
     {
-        return $this->hasRole(self::ROLE_ADMIN);
+        return $this->role === self::ROLE_ADMIN;
     }
 
     /**
-     * Determine whether the user has the pembina role.
+     * Cek apakah user adalah Pembina.
      */
     public function isPembina(): bool
     {
-        return $this->hasRole(self::ROLE_PEMBINA);
+        return $this->role === self::ROLE_PEMBINA;
     }
 
     /**
-     * Determine whether the user has the dpm_f role.
+     * Cek apakah user adalah DPM (Dewan Perwakilan Mahasiswa).
      */
-    public function isDpmF(): bool
+    public function isDpm(): bool
     {
-        return $this->hasRole(self::ROLE_DPM_F);
+        return $this->role === self::ROLE_DPM;
     }
 
     /**
-     * Determine whether the user has the dekan role.
+     * Cek apakah user adalah Dekan.
      */
     public function isDekan(): bool
     {
-        return $this->hasRole(self::ROLE_DEKAN);
-    }
-
-    /**
-     * Determine whether the user has the bauak role.
-     */
-    public function isBauak(): bool
-    {
-        return $this->hasRole(self::ROLE_BAUAK);
-    }
-
-    /**
-     * Determine whether the user has the ormawa role.
-     */
-    public function isOrmawa(): bool
-    {
-        return $this->hasRole(self::ROLE_ORMAWA, self::ROLE_MAHASISWA);
+        return $this->role === self::ROLE_DEKAN;
     }
 }

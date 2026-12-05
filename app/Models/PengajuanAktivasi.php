@@ -2,58 +2,64 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class PengajuanAktivasi extends Model
 {
-    public const STATUS_DIAJUKAN = 'diajukan';
+    use HasFactory;
 
-    public const STATUS_REVISI = 'revisi';
-
+    public const STATUS_MENUNGGU = 'menunggu';
     public const STATUS_DISETUJUI = 'disetujui';
-
     public const STATUS_DITOLAK = 'ditolak';
 
     /**
-     * The table associated with the model.
+     * Nama tabel yang terhubung dengan model ini.
      *
      * @var string
      */
     protected $table = 'pengajuan_aktivasi';
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara mass-assignment.
      *
      * @var list<string>
      */
     protected $fillable = [
-        'ormawa_id',
         'user_id',
+        'ormawa_id',
+        'jabatan',
         'periode',
         'file_sk',
-        'file_struktur_organisasi',
-        'keterangan',
         'status',
-        'diverifikasi_oleh',
-        'diverifikasi_at',
+        'catatan_admin',
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'diverifikasi_at' => 'datetime',
+            'status' => 'string',
         ];
     }
 
     /**
-     * Ormawa yang mengajukan aktivasi.
+     * Relasi ke User (Mahasiswa/Pengurus yang mengajukan aktivasi).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Relasi ke Ormawa (Organisasi yang diajukan untuk diaktifkan).
      *
      * @return BelongsTo<Ormawa, $this>
      */
@@ -63,32 +69,26 @@ class PengajuanAktivasi extends Model
     }
 
     /**
-     * User yang membuat pengajuan (pengaju).
-     *
-     * @return BelongsTo<User, $this>
+     * Cek apakah status pengajuan masih 'menunggu'.
      */
-    public function pengaju(): BelongsTo
+    public function isMenunggu(): bool
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->status === self::STATUS_MENUNGGU;
     }
 
     /**
-     * User yang memverifikasi pengajuan.
-     *
-     * @return BelongsTo<User, $this>
+     * Cek apakah status pengajuan sudah 'disetujui'.
      */
-    public function verifikator(): BelongsTo
+    public function isDisetujui(): bool
     {
-        return $this->belongsTo(User::class, 'diverifikasi_oleh');
+        return $this->status === self::STATUS_DISETUJUI;
     }
 
     /**
-     * Riwayat catatan revisi untuk pengajuan ini.
-     *
-     * @return MorphMany<LogRevisi, $this>
+     * Cek apakah status pengajuan telah 'ditolak'.
      */
-    public function logRevisi(): MorphMany
+    public function isDitolak(): bool
     {
-        return $this->morphMany(LogRevisi::class, 'revisable')->latest();
+        return $this->status === self::STATUS_DITOLAK;
     }
 }
