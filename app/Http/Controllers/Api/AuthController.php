@@ -3,77 +3,173 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Resources\UserResource;
+use App\Models\SkVerification;
+use App\Models\StaffRole;
 use App\Models\User;
+use App\Services\SsoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
     /**
-     * Handle user login using Laravel Sanctum.
-     * Mengembalikan Personal Access Token dan data user terautentikasi.
+     * Login Mahasiswa: Cek NIM ke SSO UNUJA
      */
-    public function login(LoginRequest $request): JsonResponse
+    public function loginMahasiswa(Request $request, SsoService $sso): JsonResponse
     {
-        /** @var User|null $user */
-        $user = User::where('email', $request->email)->first();
+        $request->validate([
+            'nim' => 'required|string',
+        ]);
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        $nim = $request->input('nim');
+        $ssoResponse = $sso->getMahasiswa($nim);
+        $list = $ssoResponse['data']['data'] ?? [];
+
+        // Cari kecocokan NIM persis
+        $mahasiswa = collect($list)->firstWhere('nim', $nim);
+
+        if (! $mahasiswa) {
             return response()->json([
                 'success' => false,
-                'message' => 'Email atau kata sandi yang Anda masukkan salah.',
-                'errors' => [
-                    'email' => ['Kredensial yang diberikan tidak cocok dengan data kami.'],
-                ],
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+                'message' => 'NIM tidak terdaftar di data SSO Fakultas Teknik.',
+            ], 401);
         }
 
-        // Hasilkan Sanctum Personal Access Token
-        $token = $user->createToken('auth_token')->plainTextToken;
+        // Simpan/update user lokal untuk generate token Sanctum
+        $user = User::updateOrCreate(
+            ['identifier' => $nim],
+            [
+                'user_type' => 'mahasiswa',
+                'name'      => $mahasiswa['nama'],
+                'email'     => $nim . '@sipengko.local',
+            ]
+        );
+
+        $token = $user->createToken('sipengko-mahasiswa')->plainTextToken;
+
+        // Cek status pengurus secara dinamis
+        $activeSk = SkVerification::with('ormawa')
+            ->where('nim', $nim)
+            ->where('status', 'approved')
+            ->first();
 
         return response()->json([
             'success' => true,
-            'message' => 'Login berhasil.',
-            'data' => [
-                'token' => $token,
-                'token_type' => 'Bearer',
-                'user' => new UserResource($user->loadMissing('ormawa')),
+            'message' => 'Login mahasiswa berhasil.',
+            'data'    => [
+                'token'       => $token,
+                'token_type'  => 'Bearer',
+                'user'        => [
+                    'nim'         => $mahasiswa['nim'],
+                    'nama'        => $mahasiswa['nama'],
+                    'prodi'       => $mahasiswa['prodi'] ?? null,
+                    'fakultas'    => $mahasiswa['fakultas'] ?? null,
+                    'is_pengurus' => (bool) $activeSk,
+                    'ormawa'      => $activeSk?->ormawa,
+                ],
             ],
-        ], Response::HTTP_OK);
+        ]);
     }
 
     /**
-     * Get profile of the currently authenticated user.
+     * Login Staf (Admin, Pembina, Dekan): Cek id_penduduk di staff_roles
+     */
+    public function loginStaff(Request $request): JsonResponse
+    {
+        $request->validate([
+            'id_penduduk' => 'required|string',
+        ]);
+
+        $idPenduduk = $request->input('id_penduduk');
+        $roles = StaffRole::where('id_penduduk', $idPenduduk)
+            ->where('is_active', true)
+            ->get();
+
+        if ($roles->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ID Penduduk tidak terdaftar sebagai Admin, Pembina, atau Dekan.',
+            ], 401);
+        }
+
+        $firstRole = $roles->first();
+
+        $user = User::updateOrCreate(
+            ['identifier' => $idPenduduk],
+            [
+                'user_type' => 'staff',
+                'name'      => $firstRole->nama_cache ?? $idPenduduk,
+                'email'     => $idPenduduk . '@sipengko.local',
+            ]
+        );
+
+        $token = $user->createToken('sipengko-staff')->plainTextToken;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Login staf berhasil.',
+            'data'    => [
+                'token'      => $token,
+                'token_type' => 'Bearer',
+                'user'       => [
+                    'id_penduduk' => $idPenduduk,
+                    'nama'        => $user->name,
+                    'roles'       => $roles->pluck('role')->values(),
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Cek profil & hak akses real-time (tanpa perlu relogin saat SK di-ACC)
      */
     public function me(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
-        return (new UserResource($user->loadMissing('ormawa')))->additional([
-            'success' => true,
-            'message' => 'Profil pengguna berhasil diambil.',
-        ])->response();
-    }
+        if ($user->user_type === 'mahasiswa') {
+            $activeSk = SkVerification::with('ormawa')
+                ->where('nim', $user->identifier)
+                ->where('status', 'approved')
+                ->first();
 
-    /**
-     * Handle user logout and revoke the current Sanctum token.
-     */
-    public function logout(Request $request): JsonResponse
-    {
-        /** @var User $user */
-        $user = $request->user();
+            return response()->json([
+                'success' => true,
+                'data'    => [
+                    'user_type'   => 'mahasiswa',
+                    'nim'         => $user->identifier,
+                    'nama'        => $user->name,
+                    'is_pengurus' => (bool) $activeSk,
+                    'ormawa'      => $activeSk?->ormawa,
+                ],
+            ]);
+        }
 
-        // Hapus access token yang sedang aktif digunakan request
-        $user->currentAccessToken()?->delete();
+        $roles = StaffRole::where('id_penduduk', $user->identifier)
+            ->where('is_active', true)
+            ->pluck('role');
 
         return response()->json([
             'success' => true,
-            'message' => 'Logout berhasil. Token telah dihapus.',
-        ], Response::HTTP_OK);
+            'data'    => [
+                'user_type'   => 'staff',
+                'id_penduduk' => $user->identifier,
+                'nama'        => $user->name,
+                'roles'       => $roles,
+            ],
+        ]);
+    }
+
+    /**
+     * Logout (Hapus token aktif)
+     */
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Logout berhasil.',
+        ]);
     }
 }
