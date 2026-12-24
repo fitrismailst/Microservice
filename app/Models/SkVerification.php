@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class SkVerification extends Model
+{
+    protected $fillable = [
+        'nim',
+        'ormawa_id',
+        'file_sk_path',
+        'periode',
+        'status',
+        'verified_by',
+        'catatan_admin',
+        'verified_at',
+    ];
+
+    protected $casts = [
+        'verified_at' => 'datetime',
+    ];
+
+    public function ormawa(): BelongsTo
+    {
+        return $this->belongsTo(Ormawa::class);
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(StaffRole::class, 'verified_by');
+    }
+}
