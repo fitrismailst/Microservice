@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+class SsoService
+{
+    private string $baseUrl;
+    private string $devId;
+    private string $xToken;
+
+    public function __construct()
+    {
+        $this->baseUrl = rtrim(config('services.sso.base_url'), '/');
+        $this->devId   = (string) config('services.sso.dev_id');
+        $this->xToken  = (string) config('services.sso.x_token');
+    }
+
+    /**
+     * Ambil URL data (yang sudah berisi token 32 karakter) dan cache selama 5.5 jam.
+     */
+    private function getDataUrl(): string
+    {
+        return Cache::remember('sso_unuja_data_url', now()->addMinutes(330), function () {
+            $response = Http::acceptJson()
+                ->asJson()
+                ->timeout(10)
+                ->post("{$this->baseUrl}/portal/data/authorize", [
+                    'X-Token' => $this->xToken,
+                    'dev_id'  => $this->devId,
+                ]);
+
+            if (! $response->successful() || ! $response->json('success')) {
+                throw new RuntimeException('Gagal authorize ke SSO: ' . $response->body());
+            }
+
+            return $response->json('data.info.urls.data');
+        });
+    }
+
+    /**
+     * Request generik ke endpoint /portal/data/data/{token}
+     */
+    public function fetchData(array $payload): array
+    {
+        $url = $this->getDataUrl();
+
+        $response = Http::withHeaders([
+            'X-Token'    => $this->xToken,
+            'Accept'     => 'application/json',
+            'User-Agent' => 'SIPENGKO-Backend',
+        ])->asJson()->timeout(15)->post($url, $payload);
+
+        // Jika token kebetulan expired/invalid (401/404), hapus cache dan coba 1x lagi
+        if (in_array($response->status(), [401, 404])) {
+            Cache::forget('sso_unuja_data_url');
+            $url = $this->getDataUrl();
+
+            $response = Http::withHeaders([
+                'X-Token'    => $this->xToken,
+                'Accept'     => 'application/json',
+                'User-Agent' => 'SIPENGKO-Backend',
+            ])->asJson()->timeout(15)->post($url, $payload);
+        }
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Gagal mengambil data SSO: ' . $response->body());
+        }
+
+        return $response->json();
+    }
+
+    /**
+     * Cek & cari mahasiswa berdasarkan NIM atau Nama (opsional filter tahun_masuk)
+     */
+    public function getMahasiswa(?string $search = null, ?string $tahunMasuk = null, string $pagination = 'on'): array
+    {
+        $payload = [
+            'filter'     => 'mahasiswa',
+            'pagination' => $pagination,
+        ];
+
+        if ($search) {
+            $payload['search'] = $search;
+        }
+
+        $result = $this->fetchData($payload);
+
+        // Jika ingin filter angkatan di sisi Laravel (contoh: '2023')
+        if ($tahunMasuk && isset($result['data']['data'])) {
+            $result['data']['data'] = array_values(array_filter(
+                $result['data']['data'],
+                fn ($mhs) => isset($mhs['tahun_masuk']) && str_starts_with((string) $mhs['tahun_masuk'], $tahunMasuk)
+            ));
+        }
+
+        return $result;
+    }
+
+    /**
+     * Cari data dosen untuk mapping Pembina / Dekan
+     */
+    public function getDosen(?string $search = null): array
+    {
+        $payload = [
+            'filter'     => 'dosen',
+            'pagination' => 'on',
+        ];
+
+        if ($search) {
+            $payload['search'] = $search;
+        }
+
+        return $this->fetchData($payload);
+    }
+}

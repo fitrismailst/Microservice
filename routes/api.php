@@ -4,6 +4,10 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\OrmawaController;
 use Illuminate\Support\Facades\Route;
 
+use App\Services\SsoService;
+use Illuminate\Http\Request;
+
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -58,3 +62,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
             ->name('destroy');
     });
 });
+
+    Route::get('/test-sso/mahasiswa', function (Request $request, SsoService $sso) {
+    return response()->json(
+        $sso->getMahasiswa($request->query('search'), $request->query('angkatan'))
+    );
+    });

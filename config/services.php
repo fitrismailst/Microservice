@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'sso' => [
+        'base_url' => env('SSO_BASE_URL', 'https://sso.unuja.ac.id'),
+        'dev_id'   => env('SSO_DEV_ID'),
+        'x_token'  => env('SSO_X_TOKEN'),
+    ],
+
 ];
