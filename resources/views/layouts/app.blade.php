@@ -7,17 +7,154 @@
     <title>@yield('title', 'SIPENGKO')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-    @yield('content')
+    <!-- Backdrop Mobile -->
+    <div
+        id="sidebarBackdrop"
+        class="fixed inset-0 z-40 hidden bg-slate-900/40 lg:hidden"
+        aria-hidden="true"
+    ></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Simpel (Tanpa Logo) -->
+        <aside
+            id="appSidebar"
+            class="fixed inset-y-0 left-0 z-50 flex w-60 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0"
+        >
+            <div class="flex h-16 items-center justify-between border-b border-slate-200 px-5">
+                <a href="{{ url('/dashboard') }}" class="block leading-tight">
+                    <span class="block text-base font-bold tracking-tight text-indigo-700">SIPENGKO FT</span>
+                    <span class="block text-[11px] font-medium text-slate-400">Fakultas Teknik UNUJA</span>
+                </a>
+                <button
+                    type="button"
+                    id="btnCloseSidebar"
+                    class="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 lg:hidden"
+                >
+                    Tutup
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-3 py-4">
+                <p id="sidebarHeading" class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                    Navigasi
+                </p>
+                <nav id="sidebarNav" class="space-y-1" aria-label="Menu Utama">
+                    <div class="h-9 animate-pulse rounded-lg bg-slate-100"></div>
+                    <div class="h-9 animate-pulse rounded-lg bg-slate-100"></div>
+                </nav>
+            </div>
+
+            <div class="border-t border-slate-200 px-4 py-3.5">
+                <p id="sidebarIdentityLabel" class="text-[11px] text-slate-400">Identitas</p>
+                <p id="sidebarIdentityValue" class="mt-0.5 truncate font-mono text-xs font-semibold text-slate-700">-</p>
+                <p id="sidebarIdentityProdi" class="mt-0.5 hidden truncate text-[11px] font-medium text-indigo-700"></p>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex min-w-0 flex-1 flex-col">
+            <!-- Topbar Simpel (Tanpa Logo) -->
+            <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
+                <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <button
+                            type="button"
+                            id="btnOpenSidebar"
+                            class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 lg:hidden"
+                        >
+                            Menu
+                        </button>
+                        <h1 id="pageTitle" class="truncate text-base font-bold text-slate-900 sm:text-lg">
+                            @yield('page_title', 'Dashboard')
+                        </h1>
+                    </div>
+
+                    <!-- Nama User, Badge Status, & Tombol Logout -->
+                    <div class="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+                        <span
+                            id="topbarUserName"
+                            class="max-w-[140px] truncate text-xs font-semibold text-slate-800 sm:max-w-[200px] sm:text-sm"
+                        >
+                            Memuat...
+                        </span>
+
+                        <span
+                            id="topbarStatusBadge"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200"
+                        >
+                            Memuat...
+                        </span>
+
+                        <form id="formLogout" action="{{ url('/api/auth/logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button
+                                type="submit"
+                                id="btnLogout"
+                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-5xl">
+                    @yield('content')
+                </div>
+            </main>
+
+            <footer class="border-t border-slate-200 bg-white px-4 py-3.5 text-center text-xs text-slate-400">
+                &copy; {{ date('Y') }} SIPENGKO — Fakultas Teknik UNUJA
+            </footer>
+        </div>
+    </div>
 
     <script>
         const API_BASE = '/api';
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Deteksi Program Studi Mahasiswa FT UNUJA berdasarkan struktur kode NIM (digit ke-3 s/d ke-5) atau cache SSO
+        window.getProdiFromNim = function (nim, fallbackProdi = null) {
+            if (fallbackProdi) return String(fallbackProdi);
+            const cleanNim = String(nim ?? '').trim();
+            if (!cleanNim) return null;
+
+            const cached = localStorage.getItem(`sipengko_prodi_${cleanNim}`);
+            if (cached) return cached;
+
+            if (/^\d{8,12}$/.test(cleanNim)) {
+                const kodeProdi = cleanNim.slice(2, 5);
+                const prodiMap = {
+                    '213': 'Teknik Elektro',
+                    '214': 'Teknik Informatika',
+                    '215': 'Teknologi Informasi',
+                };
+                if (prodiMap[kodeProdi]) {
+                    return prodiMap[kodeProdi];
+                }
+            }
+
+            return null;
+        };
 
         async function apiRequest(endpoint, options = {}) {
             const token = localStorage.getItem('sipengko_token');
             const headers = {
                 'Accept': 'application/json',
+                'X-CSRF-TOKEN': CSRF_TOKEN,
                 ...(options.headers || {}),
             };
 
@@ -30,16 +167,179 @@
             }
 
             const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
 
             if (res.status === 401 && window.location.pathname !== '/login') {
                 localStorage.removeItem('sipengko_token');
                 window.location.href = '/login';
-                return;
+                return { ok: false, status: 401, data };
             }
 
             return { ok: res.ok, status: res.status, data };
         }
+
+        (function initSidebarToggle() {
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const openBtn = document.getElementById('btnOpenSidebar');
+            const closeBtn = document.getElementById('btnCloseSidebar');
+
+            function open() {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            }
+
+            function close() {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+
+            openBtn?.addEventListener('click', open);
+            closeBtn?.addEventListener('click', close);
+            backdrop?.addEventListener('click', close);
+            window.closeMobileSidebar = close;
+        })();
+
+        window.setTopbarBadge = function (label, tone = 'slate') {
+            const badge = document.getElementById('topbarStatusBadge');
+            if (!badge) return;
+
+            const tones = {
+                amber: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+                emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+                rose: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+                indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-700/20',
+                slate: 'bg-slate-100 text-slate-700 ring-slate-300/80',
+            };
+
+            const cls = tones[tone] || tones.slate;
+            badge.className = `inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${cls}`;
+            badge.textContent = label;
+        };
+
+        window.renderSidebarMenu = function (user) {
+            const nav = document.getElementById('sidebarNav');
+            const heading = document.getElementById('sidebarHeading');
+            if (!nav || !user) return;
+
+            let items = [];
+
+            if (user.user_type === 'mahasiswa' && !user.is_pengurus) {
+                heading.textContent = 'Menu Mahasiswa';
+                items = [
+                    { href: '#section-status', label: 'Dashboard', active: true },
+                    { href: '#section-form-sk', label: 'Pengajuan SK Pengurus' },
+                    { href: '#section-riwayat-sk', label: 'Riwayat Status SK' },
+                ];
+            } else if (user.user_type === 'mahasiswa' && user.is_pengurus) {
+                heading.textContent = 'Pengurus Ormawa';
+                items = [
+                    { href: '#section-status', label: 'Ringkasan Ormawa', active: true },
+                    { href: '#section-riwayat-sk', label: 'Status SK Pengurus' },
+                ];
+            } else {
+                const roles = Array.isArray(user.roles) ? user.roles.map((role) => String(role).toLowerCase()) : [];
+                const roleLabels = {
+                    admin: 'Admin',
+                    pembina: 'Pembina',
+                    dekan: 'Dekan',
+                };
+                const activeRoles = roles.filter((role) => roleLabels[role]);
+                const menuTitle = activeRoles.map((role) => roleLabels[role]).join(' / ') || 'Staf';
+
+                heading.textContent = `Menu ${menuTitle}`;
+                if (roles.includes('admin')) {
+                    items = [
+                        { href: '#section-admin-summary', label: 'Dashboard Admin', active: true },
+                        { href: '#section-verifikasi-sk', label: 'Verifikasi SK Pengurus' },
+                    ];
+                } else {
+                    items = [
+                        { href: '#section-status', label: `Ringkasan ${menuTitle}`, active: true },
+                    ];
+                }
+            }
+
+            nav.innerHTML = items.map((item) => {
+                const cls = item.active
+                    ? 'bg-indigo-50 text-indigo-700 font-semibold'
+                    : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900';
+                return `<a href="${item.href}" data-nav-link class="block rounded-xl px-3 py-2 text-sm transition ${cls}">${escapeHtml(item.label)}</a>`;
+            }).join('');
+
+            nav.querySelectorAll('[data-nav-link]').forEach((link) => {
+                link.addEventListener('click', () => {
+                    nav.querySelectorAll('[data-nav-link]').forEach((el) => {
+                        el.className = 'block rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
+                    });
+                    link.className = 'block rounded-xl bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition';
+                    window.closeMobileSidebar?.();
+                });
+            });
+        };
+
+        window.loadAuthenticatedUser = async function () {
+            if (!localStorage.getItem('sipengko_token')) {
+                window.location.href = '/login';
+                return null;
+            }
+
+            const res = await apiRequest('/auth/me');
+            if (!res.ok || !res.data?.data) return null;
+
+            const user = res.data.data;
+            document.getElementById('topbarUserName').textContent = user.nama || 'Pengguna';
+
+            const sidebarProdiEl = document.getElementById('sidebarIdentityProdi');
+
+            if (user.user_type === 'mahasiswa') {
+                document.getElementById('sidebarIdentityLabel').textContent = 'NIM Mahasiswa';
+                document.getElementById('sidebarIdentityValue').textContent = user.nim;
+                const prodi = window.getProdiFromNim(user.nim, user.prodi);
+                if (sidebarProdiEl) {
+                    if (prodi) {
+                        sidebarProdiEl.textContent = prodi;
+                        sidebarProdiEl.classList.remove('hidden');
+                    } else {
+                        sidebarProdiEl.classList.add('hidden');
+                    }
+                }
+                if (user.is_pengurus) {
+                    const tag = user.ormawa?.singkatan ? `Pengurus • ${user.ormawa.singkatan}` : 'Pengurus Aktif';
+                    window.setTopbarBadge(tag, 'emerald');
+                } else {
+                    window.setTopbarBadge('Mahasiswa Biasa', 'amber');
+                }
+            } else {
+                const roles = (user.roles || []).map((r) => r.toUpperCase()).join(', ');
+                document.getElementById('sidebarIdentityLabel').textContent = 'ID Penduduk';
+                document.getElementById('sidebarIdentityValue').textContent = user.id_penduduk;
+                if (sidebarProdiEl) {
+                    sidebarProdiEl.classList.add('hidden');
+                }
+                window.setTopbarBadge(`Staf • ${roles || 'Aktif'}`, 'indigo');
+            }
+
+            window.renderSidebarMenu(user);
+            return user;
+        };
+
+        window.sipengkoUserPromise = window.loadAuthenticatedUser();
+
+        document.getElementById('formLogout')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnLogout');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Keluar...';
+            }
+            try {
+                await apiRequest('/auth/logout', { method: 'POST' });
+            } finally {
+                localStorage.removeItem('sipengko_token');
+                window.location.href = '/login';
+            }
+        });
     </script>
 
     @stack('scripts')

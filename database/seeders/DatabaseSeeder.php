@@ -42,5 +42,23 @@ class DatabaseSeeder extends Seeder
                 'pembina_id'  => $pembina->id,
             ]
         );
+
+        Ormawa::firstOrCreate(
+            ['singkatan' => 'HIMATIKA'],
+            [
+                'nama_ormawa' => 'Himpunan Mahasiswa Teknik Informatika',
+                'id_fakultas' => 2,
+                'pembina_id'  => $pembina->id,
+            ]
+        );
+
+        Ormawa::firstOrCreate(
+            ['singkatan' => 'HIMATRO'],
+            [
+                'nama_ormawa' => 'Himpunan Mahasiswa Teknik Elektro',
+                'id_fakultas' => 2,
+                'pembina_id'  => $pembina->id,
+            ]
+        );
     }
 }

@@ -1,155 +1,267 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Masuk — SIPENGKO</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-@section('title', 'Login - SIPENGKO')
+    <main class="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-6">
+        <div class="w-full max-w-md">
+            <!-- Judul Teks SIPENGKO (Tanpa Logo) -->
+            <div class="mb-6 text-center">
+                <h1 class="text-2xl font-bold tracking-tight text-indigo-700 sm:text-3xl">SIPENGKO</h1>
+                <p class="mt-1 text-sm font-medium text-slate-600">Sistem Pengajuan Kegiatan Ormawa</p>
+                <p class="text-xs text-slate-400">Fakultas Teknik Universitas Nurul Jadid</p>
+            </div>
 
-@section('content')
-    <div class="flex min-h-screen flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
-        <main class="w-full max-w-md">
-            <div class="overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-900/5">
-                <!-- Header -->
-                <div class="bg-blue-900 px-8 py-7 text-center text-white">
-                    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-lg font-bold tracking-wide text-blue-900 shadow-sm">
-                        FT
+            <!-- Kartu Login Putih di Tengah Layar -->
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-100 px-6 pt-6 pb-5 sm:px-8">
+                    <h2 class="text-base font-bold text-slate-900">Masuk ke Portal</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Pilih jenis akun Anda untuk melanjutkan.</p>
+
+                    <!-- 2 Tab: Mahasiswa & Staf -->
+                    <div class="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Pilih Peran">
+                        <button
+                            type="button"
+                            id="tabMahasiswa"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="panelMahasiswa"
+                            class="cursor-pointer rounded-lg bg-white px-3 py-2 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80 transition sm:text-sm"
+                        >
+                            Mahasiswa
+                        </button>
+                        <button
+                            type="button"
+                            id="tabStaff"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="panelStaff"
+                            class="cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 sm:text-sm"
+                        >
+                            Staf
+                        </button>
                     </div>
-                    <h1 class="text-2xl font-bold tracking-tight">Login SIPENGKO</h1>
-                    <p class="mt-1 text-sm text-blue-200">Sistem Informasi Pengelolaan Kegiatan Ormawa</p>
-                    <p class="mt-0.5 text-xs font-medium text-blue-300">Fakultas Teknik UNUJA</p>
                 </div>
 
-                <!-- Body / Form -->
-                <div class="p-8">
-                    <!-- Alert Error -->
+                <div class="px-6 py-6 sm:px-8">
+                    <!-- Pesan Error -->
                     <div
-                        id="loginError"
+                        id="loginErrorBox"
                         role="alert"
-                        class="mb-5 hidden rounded-lg border border-red-300 bg-red-50 p-3.5 text-sm text-red-700"
+                        class="mb-5 hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs leading-relaxed text-rose-700"
                     >
-                        <div class="flex items-start gap-2.5">
-                            <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                            </svg>
-                            <span id="loginErrorText">Login gagal, periksa NIM/ID Anda.</span>
-                        </div>
+                        <p class="font-semibold text-rose-800">Login Gagal</p>
+                        <p id="loginErrorMessage" class="mt-0.5"></p>
                     </div>
 
-                    <form id="formLogin" class="space-y-5">
-                        <!-- Masuk Sebagai -->
-                        <div>
-                            <label for="role_type" class="block text-sm font-medium text-slate-700">
-                                Masuk Sebagai
-                            </label>
-                            <div class="mt-1.5">
-                                <select
-                                    id="role_type"
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition duration-150 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-                                >
-                                    <option value="mahasiswa">Mahasiswa</option>
-                                    <option value="staff">Staf (Admin / Pembina / Dekan)</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- NIM / ID Penduduk -->
-                        <div>
-                            <label for="identifier" id="identifierLabel" class="block text-sm font-medium text-slate-700">
-                                NIM / ID Penduduk
-                            </label>
-                            <div class="mt-1.5">
+                    <!-- Tab 1: Mahasiswa (POST /api/auth/login/mahasiswa | field: nim) -->
+                    <div id="panelMahasiswa" role="tabpanel" aria-labelledby="tabMahasiswa">
+                        <form id="formLoginMahasiswa" action="{{ url('/api/auth/login/mahasiswa') }}" method="POST" class="space-y-4">
+                            @csrf
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label for="nim" class="block text-sm font-medium text-slate-700">NIM Mahasiswa</label>
+                                    <span class="text-[11px] font-medium text-indigo-700">SSO UNUJA</span>
+                                </div>
                                 <input
                                     type="text"
-                                    id="identifier"
-                                    autocomplete="username"
-                                    placeholder="Contoh: 2321300001 atau ADM-FT-01"
+                                    id="nim"
+                                    name="nim"
                                     required
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition duration-150 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
+                                    autofocus
+                                    autocomplete="username"
+                                    placeholder="Contoh: 2321300001"
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
                                 >
+                                <p class="mt-1.5 text-xs text-slate-500">
+                                    Masukkan NIM aktif yang terdaftar di SSO Fakultas Teknik.
+                                </p>
                             </div>
-                            <p id="identifierHint" class="mt-1.5 text-xs text-slate-500">
-                                Masukkan NIM mahasiswa atau ID Penduduk staf terdaftar.
-                            </p>
-                        </div>
 
-                        <!-- Tombol Masuk -->
-                        <div class="pt-1">
                             <button
                                 type="submit"
-                                id="btnSubmit"
-                                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                                id="btnSubmitMahasiswa"
+                                class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                <span id="btnSubmitText">Masuk</span>
+                                <span id="labelSubmitMahasiswa">Masuk sebagai Mahasiswa</span>
                             </button>
-                        </div>
-                    </form>
+                        </form>
+                    </div>
+
+                    <!-- Tab 2: Staf (POST /api/auth/login/staff | field: id_penduduk) -->
+                    <div id="panelStaff" role="tabpanel" aria-labelledby="tabStaff" class="hidden">
+                        <form id="formLoginStaff" action="{{ url('/api/auth/login/staff') }}" method="POST" class="space-y-4">
+                            @csrf
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label for="id_penduduk" class="block text-sm font-medium text-slate-700">ID Penduduk</label>
+                                    <span class="text-[11px] font-medium text-slate-500">Admin / Pembina / Dekan</span>
+                                </div>
+                                <input
+                                    type="text"
+                                    id="id_penduduk"
+                                    name="id_penduduk"
+                                    required
+                                    autocomplete="username"
+                                    placeholder="Contoh: ADM-FT-01"
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                >
+                                <p class="mt-1.5 text-xs text-slate-500">
+                                    Masukkan ID Penduduk staf aktif Fakultas Teknik.
+                                </p>
+                            </div>
+
+                            <button
+                                type="submit"
+                                id="btnSubmitStaff"
+                                class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <span id="labelSubmitStaff">Masuk sebagai Staf</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
 
             <p class="mt-6 text-center text-xs text-slate-400">
-                &copy; {{ date('Y') }} SIPENGKO - Fakultas Teknik Universitas Nurul Jadid
+                &copy; {{ date('Y') }} SIPENGKO — Fakultas Teknik UNUJA
             </p>
-        </main>
-    </div>
-@endsection
+        </div>
+    </main>
 
-@push('scripts')
-<script>
-    const roleSelect = document.getElementById('role_type');
-    const identifierInput = document.getElementById('identifier');
-    const identifierLabel = document.getElementById('identifierLabel');
-    const identifierHint = document.getElementById('identifierHint');
-    const errorBox = document.getElementById('loginError');
-    const errorText = document.getElementById('loginErrorText');
-    const submitBtn = document.getElementById('btnSubmit');
-    const submitBtnText = document.getElementById('btnSubmitText');
+    <script>
+        (function () {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-    function updateIdentifierField() {
-        if (roleSelect.value === 'mahasiswa') {
-            identifierLabel.textContent = 'NIM (Nomor Induk Mahasiswa)';
-            identifierInput.placeholder = 'Contoh: 2321300001';
-            identifierHint.textContent = 'Gunakan NIM mahasiswa yang terdaftar di sistem.';
-        } else {
-            identifierLabel.textContent = 'ID Penduduk Staf';
-            identifierInput.placeholder = 'Contoh: ADM-FT-01';
-            identifierHint.textContent = 'Gunakan ID Penduduk untuk Admin, Pembina, atau Dekan.';
-        }
-    }
-
-    roleSelect.addEventListener('change', updateIdentifierField);
-    updateIdentifierField();
-
-    document.getElementById('formLogin').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        errorBox.classList.add('hidden');
-
-        const identifier = identifierInput.value.trim();
-        const roleType   = roleSelect.value;
-
-        const endpoint = roleType === 'mahasiswa' ? '/auth/login/mahasiswa' : '/auth/login/staff';
-        const payload  = roleType === 'mahasiswa' ? { nim: identifier } : { id_penduduk: identifier };
-
-        submitBtn.disabled = true;
-        submitBtnText.textContent = 'Memproses...';
-
-        try {
-            const { ok, data } = await apiRequest(endpoint, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-            });
-
-            if (!ok) {
-                errorText.textContent = data?.message || 'Login gagal, periksa NIM/ID Anda.';
-                errorBox.classList.remove('hidden');
-                return;
+            const existingToken = localStorage.getItem('sipengko_token');
+            if (existingToken) {
+                fetch('/api/auth/me', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'Authorization': `Bearer ${existingToken}`,
+                    },
+                }).then((res) => {
+                    if (res.ok) {
+                        window.location.href = '/dashboard';
+                    } else {
+                        localStorage.removeItem('sipengko_token');
+                    }
+                }).catch(() => {});
             }
 
-            localStorage.setItem('sipengko_token', data.data.token);
-            window.location.href = '/dashboard';
-        } catch (err) {
-            errorText.textContent = 'Terjadi kesalahan koneksi ke server. Silakan coba lagi.';
-            errorBox.classList.remove('hidden');
-        } finally {
-            submitBtn.disabled = false;
-            submitBtnText.textContent = 'Masuk';
-        }
-    });
-</script>
-@endpush
+            const tabMahasiswa = document.getElementById('tabMahasiswa');
+            const tabStaff = document.getElementById('tabStaff');
+            const panelMahasiswa = document.getElementById('panelMahasiswa');
+            const panelStaff = document.getElementById('panelStaff');
+            const errorBox = document.getElementById('loginErrorBox');
+            const errorMessage = document.getElementById('loginErrorMessage');
+
+            const activeClass = 'cursor-pointer rounded-lg bg-white px-3 py-2 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80 transition sm:text-sm';
+            const inactiveClass = 'cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 sm:text-sm';
+
+            function clearError() {
+                errorBox.classList.add('hidden');
+                errorMessage.textContent = '';
+            }
+
+            function showError(msg) {
+                errorMessage.textContent = msg;
+                errorBox.classList.remove('hidden');
+            }
+
+            tabMahasiswa.addEventListener('click', () => {
+                clearError();
+                tabMahasiswa.className = activeClass;
+                tabMahasiswa.setAttribute('aria-selected', 'true');
+                tabStaff.className = inactiveClass;
+                tabStaff.setAttribute('aria-selected', 'false');
+                panelMahasiswa.classList.remove('hidden');
+                panelStaff.classList.add('hidden');
+                document.getElementById('nim').focus();
+            });
+
+            tabStaff.addEventListener('click', () => {
+                clearError();
+                tabStaff.className = activeClass;
+                tabStaff.setAttribute('aria-selected', 'true');
+                tabMahasiswa.className = inactiveClass;
+                tabMahasiswa.setAttribute('aria-selected', 'false');
+                panelStaff.classList.remove('hidden');
+                panelMahasiswa.classList.add('hidden');
+                document.getElementById('id_penduduk').focus();
+            });
+
+            async function submitLogin({ endpoint, payload, button, labelEl, idleText }) {
+                clearError();
+                button.disabled = true;
+                labelEl.textContent = 'Memproses...';
+
+                try {
+                    const res = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify(payload),
+                    });
+
+                    const data = await res.json().catch(() => ({}));
+
+                    if (!res.ok) {
+                        const validationMsg = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                        showError(validationMsg || data?.message || 'Periksa kembali NIM atau ID Penduduk Anda.');
+                        return;
+                    }
+
+                    const token = data?.data?.token;
+                    if (!token) {
+                        showError('Token sesi tidak ditemukan pada respons server.');
+                        return;
+                    }
+
+                    localStorage.setItem('sipengko_token', token);
+                    if (data?.data?.user?.nim && data?.data?.user?.prodi) {
+                        localStorage.setItem(`sipengko_prodi_${data.data.user.nim}`, data.data.user.prodi);
+                    }
+                    window.location.href = '/dashboard';
+                } catch {
+                    showError('Gagal terhubung ke server. Silakan coba beberapa saat lagi.');
+                } finally {
+                    button.disabled = false;
+                    labelEl.textContent = idleText;
+                }
+            }
+
+            document.getElementById('formLoginMahasiswa').addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitLogin({
+                    endpoint: '/api/auth/login/mahasiswa',
+                    payload: { nim: document.getElementById('nim').value.trim() },
+                    button: document.getElementById('btnSubmitMahasiswa'),
+                    labelEl: document.getElementById('labelSubmitMahasiswa'),
+                    idleText: 'Masuk sebagai Mahasiswa',
+                });
+            });
+
+            document.getElementById('formLoginStaff').addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitLogin({
+                    endpoint: '/api/auth/login/staff',
+                    payload: { id_penduduk: document.getElementById('id_penduduk').value.trim() },
+                    button: document.getElementById('btnSubmitStaff'),
+                    labelEl: document.getElementById('labelSubmitStaff'),
+                    idleText: 'Masuk sebagai Staf',
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
