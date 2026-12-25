@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StaffRole extends Model
 {
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'id_penduduk',
         'nama_cache',

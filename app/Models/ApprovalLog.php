@@ -3,11 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ApprovalLog extends Model
 {
-    public $timestamps = false;
+    protected $connection = 'mysql_log';
 
     protected $fillable = [
         'proposal_id',
@@ -15,19 +14,14 @@ class ApprovalLog extends Model
         'tahap',
         'aksi',
         'catatan',
-        'created_at',
     ];
 
-    protected $casts = [
-        'created_at' => 'datetime',
-    ];
-
-    public function proposal(): BelongsTo
+    public function proposal()
     {
         return $this->belongsTo(Proposal::class);
     }
 
-    public function actor(): BelongsTo
+    public function actor()
     {
         return $this->belongsTo(StaffRole::class, 'actor_id');
     }

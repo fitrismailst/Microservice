@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Proposal extends Model
 {
+    protected $connection = 'mysql';
+
     protected $fillable = [
         'ormawa_id',
         'nim_pengaju',

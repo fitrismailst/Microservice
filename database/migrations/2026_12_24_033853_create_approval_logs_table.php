@@ -6,27 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-    Schema::create('approval_logs', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('proposal_id')->constrained('proposals')->cascadeOnDelete();
-        $table->foreignId('actor_id')->constrained('staff_roles')->cascadeOnDelete();
-        $table->enum('tahap', ['pembina', 'dekan']);
-        $table->enum('aksi', ['approved', 'revision', 'rejected']);
-        $table->text('catatan')->nullable();
-        $table->timestamp('created_at')->useCurrent();
-    });
+        Schema::connection('mysql_log')->create('approval_logs', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('proposal_id')->index();
+            $table->unsignedBigInteger('actor_id')->index();
+            $table->enum('tahap', ['pembina', 'dekan']);
+            $table->enum('aksi', ['approved', 'revision', 'rejected']);
+            $table->text('catatan')->nullable();
+            $table->timestamps();
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('approval_logs');
+        Schema::connection('mysql_log')->dropIfExists('approval_logs');
     }
 };
