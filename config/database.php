@@ -114,6 +114,22 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        'mysql_log' => [
+            'driver' => 'mysql',
+            'host' => env('DB_LOG_HOST', '127.0.0.1'),
+            'port' => env('DB_LOG_PORT', ''),
+            'database' => env('DB_LOG_DATABASE', 'db_sipengko_log'),
+            'username' => env('DB_LOG_USERNAME', 'root'),
+            'password' => env('DB_LOG_PASSWORD', ''),
+            'unix_socket' => env('DB_SOCKET', ''),
+            'charset' => env('DB_CHARSET', 'utf8mb4'),
+            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+        ],
+
     ],
 
     /*
