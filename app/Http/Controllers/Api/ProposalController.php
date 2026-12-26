@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\ApprovalLog;
+use App\Http\Requests\Proposal\ResubmitProposalRequest;
+use App\Http\Requests\Proposal\ReviewDekanRequest;
+use App\Http\Requests\Proposal\ReviewPembinaRequest;
+use App\Http\Requests\Proposal\StoreProposalRequest;
 use App\Models\Proposal;
+use App\Services\ProposalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,47 +16,23 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProposalController extends Controller
 {
-    // --- PENGURUS ORMAWA ---
+    public function __construct(private ProposalService $proposalService) {}
 
     public function indexOrmawa(Request $request): JsonResponse
     {
-        $ormawaId = $request->attributes->get('ormawa_id');
-
-        $proposals = Proposal::with('approvalLogs.actor')
-            ->where('ormawa_id', $ormawaId)
-            ->latest()
-            ->get()
-            ->map(function ($p) {
-                $p->file_proposal_url = Storage::url($p->file_proposal_path);
-                $p->file_final_url    = $p->file_final_path ? Storage::url($p->file_final_path) : null;
-                return $p;
-            });
+        $proposals = $this->proposalService->getByOrmawa($request->attributes->get('ormawa_id'));
 
         return response()->json(['success' => true, 'data' => $proposals]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProposalRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'judul_kegiatan'      => 'required|string|max:200',
-            'deskripsi'           => 'required|string',
-            'tanggal_pelaksanaan' => 'required|date',
-            'anggaran'            => 'required|numeric|min:0',
-            'file_proposal'       => 'required|file|mimes:pdf|max:5120',
-        ]);
-
-        $path = $request->file('file_proposal')->store('proposals', 'public');
-
-        $proposal = Proposal::create([
-            'ormawa_id'           => $request->attributes->get('ormawa_id'),
-            'nim_pengaju'         => $request->user()->identifier,
-            'judul_kegiatan'      => $validated['judul_kegiatan'],
-            'deskripsi'           => $validated['deskripsi'],
-            'tanggal_pelaksanaan' => $validated['tanggal_pelaksanaan'],
-            'anggaran'            => $validated['anggaran'],
-            'file_proposal_path'  => $path,
-            'status'              => 'submitted',
-        ]);
+        $proposal = $this->proposalService->create(
+            $request->attributes->get('ormawa_id'),
+            $request->user()->identifier,
+            $request->validated(),
+            $request->file('file_proposal')
+        );
 
         return response()->json([
             'success' => true,
@@ -61,7 +41,7 @@ class ProposalController extends Controller
         ], 201);
     }
 
-    public function resubmit(Request $request, Proposal $proposal): JsonResponse
+    public function resubmit(ResubmitProposalRequest $request, Proposal $proposal): JsonResponse
     {
         if ($proposal->ormawa_id !== $request->attributes->get('ormawa_id')) {
             return response()->json(['message' => 'Bukan proposal Ormawa Anda.'], 403);
@@ -71,24 +51,12 @@ class ProposalController extends Controller
             return response()->json(['message' => 'Proposal tidak sedang dalam status revisi.'], 422);
         }
 
-        $request->validate([
-            'file_proposal' => 'required|file|mimes:pdf|max:5120',
-        ]);
-
-        $path = $request->file('file_proposal')->store('proposals', 'public');
-
-        // Jika revisi dari Dekan, langsung balik ke Dekan (approved_pembina); jika dari Pembina, balik ke submitted
-        $nextStatus = $proposal->status === 'revision_dekan' ? 'approved_pembina' : 'submitted';
-
-        $proposal->update([
-            'file_proposal_path' => $path,
-            'status'             => $nextStatus,
-        ]);
+        $updated = $this->proposalService->resubmit($proposal, $request->file('file_proposal'));
 
         return response()->json([
             'success' => true,
             'message' => 'Revisi proposal berhasil diunggah ulang.',
-            'data'    => $proposal,
+            'data'    => $updated,
         ]);
     }
 
@@ -105,108 +73,56 @@ class ProposalController extends Controller
         return Storage::disk('public')->download($proposal->file_final_path);
     }
 
-    // --- PEMBINA (TAHAP 1) ---
-
     public function indexPembina(Request $request): JsonResponse
     {
-        $staff = $request->attributes->get('staff_role');
-
-        $proposals = Proposal::with('ormawa')
-            ->whereHas('ormawa', fn ($q) => $q->where('pembina_id', $staff->id))
-            ->where('status', 'submitted')
-            ->latest()
-            ->get();
+        $proposals = $this->proposalService->getForPembina($request->attributes->get('staff_role'));
 
         return response()->json(['success' => true, 'data' => $proposals]);
     }
 
-    public function reviewPembina(Request $request, Proposal $proposal): JsonResponse
+    public function reviewPembina(ReviewPembinaRequest $request, Proposal $proposal): JsonResponse
     {
         if ($proposal->status !== 'submitted') {
             return response()->json(['message' => 'Proposal tidak berada di tahap Pembina.'], 422);
         }
 
-        $validated = $request->validate([
-            'aksi'    => 'required|in:approved,revision,rejected',
-            'catatan' => 'nullable|string',
-        ]);
-
-        $statusMap = [
-            'approved' => 'approved_pembina',
-            'revision' => 'revision_pembina',
-            'rejected' => 'rejected',
-        ];
-
-        $proposal->update(['status' => $statusMap[$validated['aksi']]]);
-
-        ApprovalLog::create([
-            'proposal_id' => $proposal->id,
-            'actor_id'    => $request->attributes->get('staff_role')->id,
-            'tahap'       => 'pembina',
-            'aksi'        => $validated['aksi'],
-            'catatan'     => $validated['catatan'] ?? null,
-        ]);
+        $updated = $this->proposalService->reviewByPembina(
+            $proposal,
+            $request->attributes->get('staff_role'),
+            $request->validated()
+        );
 
         return response()->json([
             'success' => true,
-            'message' => "Proposal telah di-{$validated['aksi']} oleh Pembina.",
-            'data'    => $proposal->load('approvalLogs'),
+            'message' => "Proposal telah di-{$request->validated('aksi')} oleh Pembina.",
+            'data'    => $updated,
         ]);
     }
 
-    // --- DEKAN (TAHAP 2 + BERKAS FINAL BAUAK) ---
-
     public function indexDekan(Request $request): JsonResponse
     {
-        $staff = $request->attributes->get('staff_role');
-
-        $proposals = Proposal::with('ormawa')
-            ->whereHas('ormawa', fn ($q) => $q->where('id_fakultas', $staff->id_fakultas))
-            ->where('status', 'approved_pembina')
-            ->latest()
-            ->get();
+        $proposals = $this->proposalService->getForDekan($request->attributes->get('staff_role'));
 
         return response()->json(['success' => true, 'data' => $proposals]);
     }
 
-    public function reviewDekan(Request $request, Proposal $proposal): JsonResponse
+    public function reviewDekan(ReviewDekanRequest $request, Proposal $proposal): JsonResponse
     {
         if ($proposal->status !== 'approved_pembina') {
             return response()->json(['message' => 'Proposal belum disetujui Pembina.'], 422);
         }
 
-        $validated = $request->validate([
-            'aksi'       => 'required|in:approved,revision,rejected',
-            'catatan'    => 'nullable|string',
-            'file_final' => 'required_if:aksi,approved|file|mimes:pdf|max:5120',
-        ]);
-
-        $statusMap = [
-            'approved' => 'approved_dekan',
-            'revision' => 'revision_dekan',
-            'rejected' => 'rejected',
-        ];
-
-        $updateData = ['status' => $statusMap[$validated['aksi']]];
-
-        if ($validated['aksi'] === 'approved' && $request->hasFile('file_final')) {
-            $updateData['file_final_path'] = $request->file('file_final')->store('disposisi_final', 'public');
-        }
-
-        $proposal->update($updateData);
-
-        ApprovalLog::create([
-            'proposal_id' => $proposal->id,
-            'actor_id'    => $request->attributes->get('staff_role')->id,
-            'tahap'       => 'dekan',
-            'aksi'        => $validated['aksi'],
-            'catatan'     => $validated['catatan'] ?? null,
-        ]);
+        $updated = $this->proposalService->reviewByDekan(
+            $proposal,
+            $request->attributes->get('staff_role'),
+            $request->validated(),
+            $request->file('file_final')
+        );
 
         return response()->json([
             'success' => true,
-            'message' => "Proposal telah di-{$validated['aksi']} oleh Dekan.",
-            'data'    => $proposal->load('approvalLogs'),
+            'message' => "Proposal telah di-{$request->validated('aksi')} oleh Dekan.",
+            'data'    => $updated,
         ]);
     }
 }
