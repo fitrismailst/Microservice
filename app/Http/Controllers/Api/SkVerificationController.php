@@ -9,7 +9,6 @@ use App\Models\SkVerification;
 use App\Services\SkVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class SkVerificationController extends Controller
 {
@@ -19,14 +18,31 @@ class SkVerificationController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => $this->skService->getOrmawas(),
+            'data' => $this->skService->getOrmawas(),
         ]);
     }
 
     public function submit(SubmitSkRequest $request): JsonResponse
     {
+        $user = $request->user();
+
+        if ($user->user_type !== 'mahasiswa') {
+            return response()->json(['message' => 'Hanya mahasiswa yang dapat mengajukan SK.'], 403);
+        }
+
+        $existing = SkVerification::where('nim', $user->identifier)
+            ->whereIn('status', ['pending', 'approved'])
+            ->first();
+
+        if ($existing) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda sudah memiliki pengajuan SK yang sedang diproses atau sudah disetujui.',
+            ], 422);
+        }
+
         $sk = $this->skService->submit(
-            $request->user()->identifier,
+            $user->identifier,
             $request->validated(),
             $request->file('file_sk')
         );

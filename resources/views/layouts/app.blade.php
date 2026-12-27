@@ -150,6 +150,86 @@
             return null;
         };
 
+        window.resolveStorageUrl = function (url, fallbackPath = null) {
+            if (url) {
+                try {
+                    const parsed = new URL(url, window.location.origin);
+                    if (parsed.pathname.startsWith('/storage/')) {
+                        return parsed.pathname + parsed.search;
+                    }
+                    return url;
+                } catch {
+                    return url;
+                }
+            }
+            if (fallbackPath) {
+                return `/storage/${String(fallbackPath).replace(/^\/+/, '')}`;
+            }
+            return null;
+        };
+
+        window.formatRupiah = function (value) {
+            const num = Number(value ?? 0);
+            if (!Number.isFinite(num)) return 'Rp 0';
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+            }).format(num);
+        };
+
+        window.formatDate = function (iso) {
+            if (!iso) return '-';
+            try {
+                return new Intl.DateTimeFormat('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                }).format(new Date(iso));
+            } catch {
+                return String(iso);
+            }
+        };
+
+        window.downloadAuthenticatedFile = async function (endpoint, fallbackFilename = 'dokumen.pdf') {
+            const token = localStorage.getItem('sipengko_token');
+            const res = await fetch(`${API_BASE}${endpoint}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/pdf, application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                },
+            });
+
+            if (res.status === 401) {
+                localStorage.removeItem('sipengko_token');
+                window.location.href = '/login';
+                return { ok: false, message: 'Sesi berakhir. Silakan login kembali.' };
+            }
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                return { ok: false, message: err?.message || 'Gagal mengunduh berkas.' };
+            }
+
+            const disposition = res.headers.get('Content-Disposition') || '';
+            const match = disposition.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i);
+            const filename = match ? decodeURIComponent(match[1].replace(/"/g, '').trim()) : fallbackFilename;
+
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+
+            return { ok: true, filename };
+        };
+
         async function apiRequest(endpoint, options = {}) {
             const token = localStorage.getItem('sipengko_token');
             const headers = {
@@ -229,12 +309,14 @@
                 items = [
                     { href: '#section-status', label: 'Dashboard', active: true },
                     { href: '#section-form-sk', label: 'Pengajuan SK Pengurus' },
-                    { href: '#section-riwayat-sk', label: 'Riwayat Status SK' },
+                    { href: '#section-riwayat-sk-mhs', label: 'Riwayat Status SK' },
                 ];
             } else if (user.user_type === 'mahasiswa' && user.is_pengurus) {
                 heading.textContent = 'Pengurus Ormawa';
                 items = [
                     { href: '#section-status', label: 'Ringkasan Ormawa', active: true },
+                    { href: '#section-form-proposal', label: 'Ajukan Proposal' },
+                    { href: '#section-daftar-proposal', label: 'Daftar Proposal' },
                     { href: '#section-riwayat-sk', label: 'Status SK Pengurus' },
                 ];
             } else {
@@ -248,15 +330,21 @@
                 const menuTitle = activeRoles.map((role) => roleLabels[role]).join(' / ') || 'Staf';
 
                 heading.textContent = `Menu ${menuTitle}`;
+                items = [
+                    { href: '#section-status', label: 'Ringkasan Akun', active: true },
+                ];
+
                 if (roles.includes('admin')) {
-                    items = [
-                        { href: '#section-admin-summary', label: 'Dashboard Admin', active: true },
-                        { href: '#section-verifikasi-sk', label: 'Verifikasi SK Pengurus' },
-                    ];
-                } else {
-                    items = [
-                        { href: '#section-status', label: `Ringkasan ${menuTitle}`, active: true },
-                    ];
+                    items.push({ href: '#section-admin-summary', label: 'Statistik Admin' });
+                    items.push({ href: '#section-verifikasi-sk', label: 'Verifikasi SK Pengurus' });
+                }
+
+                if (roles.includes('pembina')) {
+                    items.push({ href: '#section-pembina-proposals', label: 'Review Proposal Pembina' });
+                }
+
+                if (roles.includes('dekan')) {
+                    items.push({ href: '#section-dekan-proposals', label: 'Review Proposal Dekan' });
                 }
             }
 

@@ -12,7 +12,7 @@
     <!-- Konten Dashboard -->
     <div id="dashboardReady" class="hidden space-y-6">
 
-        <!-- 1. Kartu Status Kepengurusan -->
+        <!-- 1. Kartu Status Akun -->
         <section id="section-status" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                 <div>
@@ -32,6 +32,13 @@
                         <p class="text-[11px] text-indigo-600">Program Studi</p>
                         <p id="prodiValue" class="text-sm font-semibold text-indigo-900">-</p>
                     </div>
+                    <button
+                        type="button"
+                        id="btnRefreshGlobal"
+                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Sinkronkan Status
+                    </button>
                 </div>
             </div>
 
@@ -62,7 +69,6 @@
                         Pilih Ormawa, isi periode kepengurusan, dan unggah file SK berformat PDF (maks. 2 MB).
                     </p>
 
-                    <!-- Info Terkunci Jika Sudah Ada SK Pending -->
                     <div
                         id="pendingLockBox"
                         class="mt-4 hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800"
@@ -70,14 +76,12 @@
                         Anda memiliki pengajuan SK yang sedang menunggu verifikasi Admin. Formulir dinonaktifkan sementara.
                     </div>
 
-                    <!-- Alert Sukses -->
                     <div
                         id="skSuccessBox"
                         role="status"
                         class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
                     ></div>
 
-                    <!-- Alert Error -->
                     <div
                         id="skErrorBox"
                         role="alert"
@@ -154,7 +158,7 @@
             </section>
 
             <!-- Riwayat & Status Pengajuan SK (GET /api/sk/my-status) -->
-            <section id="section-riwayat-sk" class="lg:col-span-7">
+            <section id="section-riwayat-sk-mhs" class="lg:col-span-7">
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                     <div class="flex items-center justify-between gap-3">
                         <div>
@@ -164,7 +168,7 @@
                         <button
                             type="button"
                             id="btnRefreshSk"
-                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700"
+                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             Muat Ulang
                         </button>
@@ -177,16 +181,206 @@
             </section>
         </div>
 
-        <!-- Area Pengurus Ormawa Aktif -->
-        <section id="pengurusSection" class="hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <h3 class="text-base font-bold text-slate-900">Riwayat SK Kepengurusan</h3>
-            <div id="pengurusSkContainer" class="mt-4"></div>
-        </section>
+        <!-- 3. Area Pengurus Ormawa Aktif: Statistik + Form Proposal + Daftar Proposal + Riwayat SK -->
+        <div id="pengurusSection" class="hidden space-y-6">
+            <!-- Statistik Proposal Ormawa -->
+            <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Total Proposal</p>
+                    <p id="ormawaStatTotal" class="mt-3 text-3xl font-bold text-slate-900">-</p>
+                </article>
+                <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Diproses</p>
+                    <p id="ormawaStatProcess" class="mt-3 text-3xl font-bold text-amber-700">-</p>
+                </article>
+                <article class="rounded-2xl border border-rose-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-rose-700 uppercase">Perlu Revisi</p>
+                    <p id="ormawaStatRevision" class="mt-3 text-3xl font-bold text-rose-700">-</p>
+                </article>
+                <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-emerald-700 uppercase">Disetujui Dekan</p>
+                    <p id="ormawaStatApproved" class="mt-3 text-3xl font-bold text-emerald-700">-</p>
+                </article>
+            </section>
 
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <!-- Form Pengajuan Proposal Baru (POST /api/ormawa/proposals) -->
+                <section id="section-form-proposal" class="lg:col-span-5">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+                        <h3 class="text-base font-bold text-slate-900">Ajukan Proposal Kegiatan</h3>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Proposal akan dikirim ke Pembina (Tahap 1), lalu diteruskan ke Dekan (Tahap 2).
+                        </p>
+
+                        <div
+                            id="proposalSuccessBox"
+                            role="status"
+                            class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
+                        ></div>
+
+                        <div
+                            id="proposalErrorBox"
+                            role="alert"
+                            class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+                        ></div>
+
+                        <form
+                            id="formProposalSubmit"
+                            action="{{ url('/api/ormawa/proposals') }}"
+                            method="POST"
+                            enctype="multipart/form-data"
+                            class="mt-5 space-y-4"
+                        >
+                            @csrf
+
+                            <div>
+                                <label for="judul_kegiatan" class="block text-sm font-medium text-slate-700">Judul Kegiatan</label>
+                                <input
+                                    type="text"
+                                    id="judul_kegiatan"
+                                    name="judul_kegiatan"
+                                    maxlength="200"
+                                    required
+                                    placeholder="Contoh: Seminar Nasional Teknologi 2026"
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                >
+                            </div>
+
+                            <div>
+                                <label for="deskripsi" class="block text-sm font-medium text-slate-700">Deskripsi Singkat</label>
+                                <textarea
+                                    id="deskripsi"
+                                    name="deskripsi"
+                                    rows="3"
+                                    required
+                                    placeholder="Jelaskan tujuan, sasaran peserta, dan gambaran kegiatan..."
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                ></textarea>
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label for="tanggal_pelaksanaan" class="block text-sm font-medium text-slate-700">Tanggal Pelaksanaan</label>
+                                    <input
+                                        type="date"
+                                        id="tanggal_pelaksanaan"
+                                        name="tanggal_pelaksanaan"
+                                        required
+                                        class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                    >
+                                </div>
+
+                                <div>
+                                    <label for="anggaran" class="block text-sm font-medium text-slate-700">Anggaran (Rp)</label>
+                                    <input
+                                        type="number"
+                                        id="anggaran"
+                                        name="anggaran"
+                                        min="0"
+                                        step="1"
+                                        required
+                                        placeholder="1500000"
+                                        class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                    >
+                                    <p id="anggaranPreview" class="mt-1 text-[11px] font-medium text-indigo-700">Rp 0</p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="file_proposal" class="block text-sm font-medium text-slate-700">File Proposal (PDF)</label>
+                                <label
+                                    for="file_proposal"
+                                    class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center transition hover:border-indigo-600 hover:bg-indigo-50/40"
+                                >
+                                    <span id="proposalFileName" class="text-xs font-semibold text-slate-700">
+                                        Pilih dokumen PDF Proposal
+                                    </span>
+                                    <span id="proposalFileMeta" class="mt-1 text-[11px] text-slate-500">
+                                        Format .pdf, maksimal 5 MB
+                                    </span>
+                                    <input
+                                        type="file"
+                                        id="file_proposal"
+                                        name="file_proposal"
+                                        accept="application/pdf,.pdf"
+                                        required
+                                        class="sr-only"
+                                    >
+                                </label>
+                            </div>
+
+                            <button
+                                type="submit"
+                                id="btnSubmitProposal"
+                                class="w-full cursor-pointer rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                Ajukan Proposal ke Pembina
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Daftar Proposal Ormawa (GET /api/ormawa/proposals) -->
+                <section id="section-daftar-proposal" class="lg:col-span-7">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Daftar Proposal Ormawa</h3>
+                                <p class="mt-0.5 text-xs text-slate-500">Pantau status persetujuan, unggah revisi, atau unduh berkas final BAUAK.</p>
+                            </div>
+                            <button
+                                type="button"
+                                id="btnRefreshOrmawaProposals"
+                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                Muat Ulang
+                            </button>
+                        </div>
+
+                        <p id="ormawaProposalActionMsg" role="status" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs"></p>
+
+                        <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+                            <label class="sr-only" for="ormawaProposalSearch">Cari proposal</label>
+                            <input
+                                id="ormawaProposalSearch"
+                                type="search"
+                                placeholder="Cari judul kegiatan..."
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15 sm:text-sm"
+                            >
+                            <label class="sr-only" for="ormawaProposalFilter">Filter status proposal</label>
+                            <select
+                                id="ormawaProposalFilter"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15 sm:text-sm"
+                            >
+                                <option value="">Semua status</option>
+                                <option value="submitted">Menunggu Pembina</option>
+                                <option value="revision_pembina">Revisi Pembina</option>
+                                <option value="approved_pembina">Menunggu Dekan</option>
+                                <option value="revision_dekan">Revisi Dekan</option>
+                                <option value="approved_dekan">Disetujui Dekan</option>
+                                <option value="rejected">Ditolak</option>
+                            </select>
+                        </div>
+
+                        <div id="ormawaProposalsContainer" class="mt-5">
+                            <p class="py-6 text-center text-xs text-slate-500">Memuat daftar proposal...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Riwayat SK Kepengurusan -->
+            <section id="section-riwayat-sk" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+                <h3 class="text-base font-bold text-slate-900">Riwayat SK Kepengurusan</h3>
+                <div id="pengurusSkContainer" class="mt-4"></div>
+            </section>
+        </div>
+
+        <!-- 4. Area Admin: Ringkasan & Verifikasi SK -->
         <section id="section-admin-summary" class="hidden space-y-4">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">Dashboard Admin</h2>
-                <p class="mt-1 text-sm text-slate-500">Ringkasan data yang tersedia melalui endpoint Admin.</p>
+                <p class="mt-1 text-sm text-slate-500">Ringkasan data pengajuan SK yang tersedia melalui endpoint Admin.</p>
             </div>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
@@ -217,7 +411,7 @@
                 <button
                     type="button"
                     id="btnRefreshAdminSk"
-                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     Muat Ulang
                 </button>
@@ -250,6 +444,78 @@
                 </div>
             </div>
         </section>
+
+        <!-- 5. Area Pembina (Tahap 1): GET /api/pembina/proposals & POST /api/pembina/proposals/{id}/review -->
+        <section id="section-pembina-proposals" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+            <div class="flex flex-col justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-900">Review Proposal Pembina (Tahap 1)</h2>
+                        <span id="pembinaQueueBadge" class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">0 menunggu</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Tinjau proposal dari Ormawa binaan Anda. Proposal yang disetujui otomatis diteruskan ke Dekan.</p>
+                </div>
+                <button
+                    type="button"
+                    id="btnRefreshPembina"
+                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    Muat Ulang
+                </button>
+            </div>
+            <div class="px-5 py-4 sm:px-6">
+                <p id="pembinaMessage" role="status" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></p>
+                <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <label class="sr-only" for="pembinaSearch">Cari proposal pembina</label>
+                    <input
+                        id="pembinaSearch"
+                        type="search"
+                        placeholder="Cari judul kegiatan, Ormawa, atau NIM pengaju..."
+                        class="w-full max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
+                    >
+                    <p id="pembinaResultCount" class="text-xs text-slate-500"></p>
+                </div>
+                <div id="pembinaProposalsList">
+                    <p class="py-8 text-center text-sm text-slate-500">Memuat antrian proposal...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Area Dekan (Tahap 2): GET /api/dekan/proposals & POST /api/dekan/proposals/{id}/review -->
+        <section id="section-dekan-proposals" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+            <div class="flex flex-col justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-900">Review Proposal Dekan (Tahap 2)</h2>
+                        <span id="dekanQueueBadge" class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">0 menunggu</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Tinjau proposal yang telah disetujui Pembina. Jika disetujui, wajib mengunggah berkas disposisi final (PDF) untuk BAUAK.</p>
+                </div>
+                <button
+                    type="button"
+                    id="btnRefreshDekan"
+                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    Muat Ulang
+                </button>
+            </div>
+            <div class="px-5 py-4 sm:px-6">
+                <p id="dekanMessage" role="status" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></p>
+                <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <label class="sr-only" for="dekanSearch">Cari proposal dekan</label>
+                    <input
+                        id="dekanSearch"
+                        type="search"
+                        placeholder="Cari judul kegiatan, Ormawa, atau NIM pengaju..."
+                        class="w-full max-w-md rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
+                    >
+                    <p id="dekanResultCount" class="text-xs text-slate-500"></p>
+                </div>
+                <div id="dekanProposalsList">
+                    <p class="py-8 text-center text-sm text-slate-500">Memuat antrian proposal...</p>
+                </div>
+            </div>
+        </section>
     </div>
 @endsection
 
@@ -267,12 +533,13 @@
             metaValue: document.getElementById('metaValue'),
             prodiBox: document.getElementById('prodiBox'),
             prodiValue: document.getElementById('prodiValue'),
+            btnRefreshGlobal: document.getElementById('btnRefreshGlobal'),
 
+            // Mahasiswa Biasa
             infoMahasiswaBiasa: document.getElementById('infoMahasiswaBiasa'),
             calloutTitle: document.getElementById('calloutTitle'),
             calloutBadge: document.getElementById('calloutBadge'),
             calloutDesc: document.getElementById('calloutDesc'),
-
             mahasiswaBiasaSection: document.getElementById('mahasiswaBiasaSection'),
             pendingLockBox: document.getElementById('pendingLockBox'),
             skSuccessBox: document.getElementById('skSuccessBox'),
@@ -285,13 +552,35 @@
             pdfFileName: document.getElementById('pdfFileName'),
             pdfFileMeta: document.getElementById('pdfFileMeta'),
             btnSubmitSk: document.getElementById('btnSubmitSk'),
-
             skHistoryContainer: document.getElementById('skHistoryContainer'),
             btnRefreshSk: document.getElementById('btnRefreshSk'),
 
+            // Pengurus Ormawa
             pengurusSection: document.getElementById('pengurusSection'),
             pengurusSkContainer: document.getElementById('pengurusSkContainer'),
+            ormawaStatTotal: document.getElementById('ormawaStatTotal'),
+            ormawaStatProcess: document.getElementById('ormawaStatProcess'),
+            ormawaStatRevision: document.getElementById('ormawaStatRevision'),
+            ormawaStatApproved: document.getElementById('ormawaStatApproved'),
+            formProposal: document.getElementById('formProposalSubmit'),
+            proposalSuccessBox: document.getElementById('proposalSuccessBox'),
+            proposalErrorBox: document.getElementById('proposalErrorBox'),
+            judulInput: document.getElementById('judul_kegiatan'),
+            deskripsiInput: document.getElementById('deskripsi'),
+            tanggalInput: document.getElementById('tanggal_pelaksanaan'),
+            anggaranInput: document.getElementById('anggaran'),
+            anggaranPreview: document.getElementById('anggaranPreview'),
+            proposalFileInput: document.getElementById('file_proposal'),
+            proposalFileName: document.getElementById('proposalFileName'),
+            proposalFileMeta: document.getElementById('proposalFileMeta'),
+            btnSubmitProposal: document.getElementById('btnSubmitProposal'),
+            btnRefreshOrmawaProposals: document.getElementById('btnRefreshOrmawaProposals'),
+            ormawaProposalActionMsg: document.getElementById('ormawaProposalActionMsg'),
+            ormawaProposalSearch: document.getElementById('ormawaProposalSearch'),
+            ormawaProposalFilter: document.getElementById('ormawaProposalFilter'),
+            ormawaProposalsContainer: document.getElementById('ormawaProposalsContainer'),
 
+            // Admin
             adminSummarySection: document.getElementById('section-admin-summary'),
             adminSkTotal: document.getElementById('adminSkTotal'),
             adminSkPending: document.getElementById('adminSkPending'),
@@ -304,12 +593,68 @@
             adminSkSearch: document.getElementById('adminSkSearch'),
             adminSkStatusFilter: document.getElementById('adminSkStatusFilter'),
             adminSkResultCount: document.getElementById('adminSkResultCount'),
+
+            // Pembina
+            pembinaSection: document.getElementById('section-pembina-proposals'),
+            pembinaQueueBadge: document.getElementById('pembinaQueueBadge'),
+            pembinaMessage: document.getElementById('pembinaMessage'),
+            pembinaSearch: document.getElementById('pembinaSearch'),
+            pembinaResultCount: document.getElementById('pembinaResultCount'),
+            pembinaProposalsList: document.getElementById('pembinaProposalsList'),
+            btnRefreshPembina: document.getElementById('btnRefreshPembina'),
+
+            // Dekan
+            dekanSection: document.getElementById('section-dekan-proposals'),
+            dekanQueueBadge: document.getElementById('dekanQueueBadge'),
+            dekanMessage: document.getElementById('dekanMessage'),
+            dekanSearch: document.getElementById('dekanSearch'),
+            dekanResultCount: document.getElementById('dekanResultCount'),
+            dekanProposalsList: document.getElementById('dekanProposalsList'),
+            btnRefreshDekan: document.getElementById('btnRefreshDekan'),
         };
 
         let adminSkRecords = [];
         let allAdminSkRecords = [];
+        let ormawaProposals = [];
+        let pembinaProposals = [];
+        let dekanProposals = [];
 
-        function statusBadgeHtml(status) {
+        function extractApiError(data, fallback = 'Terjadi kesalahan.') {
+            const errors = data?.errors ? Object.values(data.errors).flat() : [];
+            return errors[0] || data?.message || fallback;
+        }
+
+        function showBanner(target, message, tone = 'error') {
+            if (!target) return;
+            const toneClass = tone === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-rose-200 bg-rose-50 text-rose-700';
+            target.className = `mt-4 rounded-xl border px-4 py-3 text-xs sm:text-sm ${toneClass}`;
+            target.textContent = message;
+        }
+
+        function showSectionBanner(target, message, tone = 'error') {
+            if (!target) return;
+            const toneClass = tone === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-rose-200 bg-rose-50 text-rose-700';
+            target.className = `mb-4 rounded-xl border px-4 py-3 text-sm ${toneClass}`;
+            target.textContent = message;
+        }
+
+        function isValidPdf(file, maxBytes) {
+            if (!file) return { ok: false, message: 'Silakan pilih file PDF terlebih dahulu.' };
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                return { ok: false, message: 'File harus berformat PDF (.pdf).' };
+            }
+            if (file.size > maxBytes) {
+                const maxMb = Math.round(maxBytes / (1024 * 1024));
+                return { ok: false, message: `Ukuran file maksimal ${maxMb} MB.` };
+            }
+            return { ok: true };
+        }
+
+        function skStatusBadgeHtml(status) {
             const map = {
                 pending: { text: 'Pending', cls: 'bg-amber-50 text-amber-700 ring-amber-600/20' },
                 approved: { text: 'Approved', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' },
@@ -320,19 +665,63 @@
             return `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${item.cls}">${escapeHtml(item.text)}</span>`;
         }
 
-        function formatDate(iso) {
-            if (!iso) return '-';
-            try {
-                return new Intl.DateTimeFormat('id-ID', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric',
-                }).format(new Date(iso));
-            } catch {
-                return iso;
-            }
+        function proposalStatusBadgeHtml(status) {
+            const map = {
+                draft: { text: 'Draft', cls: 'bg-slate-100 text-slate-700 ring-slate-300' },
+                submitted: { text: 'Menunggu Pembina', cls: 'bg-amber-50 text-amber-700 ring-amber-600/20' },
+                revision_pembina: { text: 'Revisi Pembina', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
+                approved_pembina: { text: 'Menunggu Dekan', cls: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20' },
+                revision_dekan: { text: 'Revisi Dekan', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
+                approved_dekan: { text: 'Disetujui Dekan', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' },
+                rejected: { text: 'Ditolak', cls: 'bg-rose-50 text-rose-800 ring-rose-700/20' },
+            };
+            const item = map[status] || { text: status, cls: 'bg-slate-100 text-slate-700 ring-slate-300' };
+            return `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${item.cls}">${escapeHtml(item.text)}</span>`;
         }
 
+        function approvalActionBadgeHtml(aksi) {
+            const map = {
+                approved: { text: 'Disetujui', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' },
+                revision: { text: 'Revisi', cls: 'bg-amber-50 text-amber-700 ring-amber-600/20' },
+                rejected: { text: 'Ditolak', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
+            };
+            const item = map[aksi] || { text: aksi, cls: 'bg-slate-100 text-slate-700 ring-slate-300' };
+            return `<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${item.cls}">${escapeHtml(item.text)}</span>`;
+        }
+
+        function renderApprovalLogs(logs) {
+            if (!Array.isArray(logs) || logs.length === 0) return '';
+            return `
+                <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+                    <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">Riwayat Review</p>
+                    <ul class="mt-2 space-y-2">
+                        ${logs.map((log) => {
+                            const tahap = log.tahap === 'dekan' ? 'Dekan' : 'Pembina';
+                            const actorName = log.actor?.nama_cache ? ` &bull; ${escapeHtml(log.actor.nama_cache)}` : '';
+                            const note = log.catatan
+                                ? `<p class="mt-1 text-xs text-slate-700">${escapeHtml(log.catatan)}</p>`
+                                : '';
+                            return `
+                                <li class="rounded-lg border border-slate-200/80 bg-white px-3 py-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <p class="text-xs font-semibold text-slate-800">${escapeHtml(tahap)}${actorName}</p>
+                                        <div class="flex items-center gap-2">
+                                            ${approvalActionBadgeHtml(log.aksi)}
+                                            <span class="text-[11px] text-slate-400">${escapeHtml(window.formatDate(log.created_at))}</span>
+                                        </div>
+                                    </div>
+                                    ${note}
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // ========================
+        // MAHASISWA BIASA (SK)
+        // ========================
         function renderSkList(container, list) {
             if (!Array.isArray(list) || list.length === 0) {
                 container.innerHTML = `
@@ -352,8 +741,9 @@
                         const catatan = sk.catatan_admin
                             ? `<p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700"><span class="font-semibold text-slate-900">Catatan Admin:</span> ${escapeHtml(sk.catatan_admin)}</p>`
                             : '';
-                        const fileLink = sk.file_sk_url
-                            ? `<a href="${escapeHtml(sk.file_sk_url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-indigo-700 hover:underline">Lihat File PDF</a>`
+                        const fileUrl = window.resolveStorageUrl(sk.file_sk_url, sk.file_sk_path);
+                        const fileLink = fileUrl
+                            ? `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline">Lihat File PDF</a>`
                             : '';
 
                         return `
@@ -361,9 +751,9 @@
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <div>
                                         <p class="text-sm font-semibold text-slate-900">${escapeHtml(namaOrmawa + singkatan)}</p>
-                                        <p class="mt-0.5 text-xs text-slate-500">Periode ${escapeHtml(sk.periode)} &bull; Diajukan ${escapeHtml(formatDate(sk.created_at))}</p>
+                                        <p class="mt-0.5 text-xs text-slate-500">Periode ${escapeHtml(sk.periode)} &bull; Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
                                     </div>
-                                    ${statusBadgeHtml(sk.status)}
+                                    ${skStatusBadgeHtml(sk.status)}
                                 </div>
                                 ${catatan}
                                 ${fileLink ? `<div class="mt-2.5">${fileLink}</div>` : ''}
@@ -374,7 +764,7 @@
             `;
         }
 
-        function setFormDisabled(disabled) {
+        function setSkFormDisabled(disabled) {
             el.ormawaSelect.disabled = disabled;
             el.periodeInput.disabled = disabled;
             el.fileInput.disabled = disabled;
@@ -413,13 +803,15 @@
 
             if (hasPending) {
                 el.pendingLockBox.classList.remove('hidden');
-                setFormDisabled(true);
+                setSkFormDisabled(true);
                 window.setTopbarBadge?.('Menunggu Verifikasi SK', 'amber');
+                el.infoMahasiswaBiasa.className = 'mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4';
+                el.calloutBadge.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800';
                 el.calloutTitle.textContent = 'Pengajuan SK Sedang Diverifikasi';
                 el.calloutBadge.textContent = 'Pending';
             } else {
                 el.pendingLockBox.classList.add('hidden');
-                setFormDisabled(false);
+                setSkFormDisabled(false);
 
                 if (latest && (latest.status === 'rejected' || latest.status === 'revoked')) {
                     const text = latest.status === 'rejected' ? 'SK Ditolak' : 'SK Dicabut';
@@ -430,19 +822,146 @@
                     el.calloutTitle.textContent = 'Pemberitahuan: Pengajuan SK Perlu Diajukan Ulang';
                 } else {
                     window.setTopbarBadge?.('Mahasiswa Biasa', 'amber');
+                    el.infoMahasiswaBiasa.className = 'mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4';
+                    el.calloutBadge.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800';
+                    el.calloutBadge.textContent = 'Mahasiswa Biasa';
                     el.calloutTitle.textContent = 'Pemberitahuan Pendaftaran Kepengurusan Ormawa';
                 }
             }
         }
 
-        function setAdminSkMessage(message, tone = 'error') {
-            const toneClass = tone === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-700';
-            el.adminSkMessage.className = `mb-4 rounded-xl border px-4 py-3 text-sm ${toneClass}`;
-            el.adminSkMessage.textContent = message;
+        // ========================
+        // PENGURUS ORMAWA (PROPOSAL)
+        // ========================
+        function updateOrmawaProposalStats(list) {
+            el.ormawaStatTotal.textContent = list.length;
+            el.ormawaStatProcess.textContent = list.filter((p) => ['submitted', 'approved_pembina'].includes(p.status)).length;
+            el.ormawaStatRevision.textContent = list.filter((p) => ['revision_pembina', 'revision_dekan'].includes(p.status)).length;
+            el.ormawaStatApproved.textContent = list.filter((p) => p.status === 'approved_dekan').length;
         }
 
+        function renderOrmawaProposals() {
+            const term = el.ormawaProposalSearch.value.trim().toLocaleLowerCase('id');
+            const statusFilter = el.ormawaProposalFilter.value;
+
+            const filtered = ormawaProposals.filter((p) => {
+                if (statusFilter && p.status !== statusFilter) return false;
+                if (!term) return true;
+                return [p.judul_kegiatan, p.deskripsi, p.nim_pengaju].join(' ').toLocaleLowerCase('id').includes(term);
+            });
+
+            if (filtered.length === 0) {
+                el.ormawaProposalsContainer.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
+                        <p class="text-sm font-medium text-slate-700">${ormawaProposals.length ? 'Tidak ada proposal yang cocok dengan filter.' : 'Belum ada proposal yang diajukan.'}</p>
+                        <p class="mt-1 text-xs text-slate-500">Gunakan formulir di samping untuk mengajukan proposal kegiatan baru.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            el.ormawaProposalsContainer.innerHTML = `
+                <div class="space-y-4">
+                    ${filtered.map((p) => {
+                        const proposalUrl = window.resolveStorageUrl(p.file_proposal_url, p.file_proposal_path);
+                        const finalUrl = window.resolveStorageUrl(p.file_final_url, p.file_final_path);
+                        const canResubmit = ['revision_pembina', 'revision_dekan'].includes(p.status);
+                        const resubmitTargetLabel = p.status === 'revision_dekan' ? 'Dekan (Tahap 2)' : 'Pembina (Tahap 1)';
+                        const isApproved = p.status === 'approved_dekan';
+
+                        const resubmitBox = canResubmit ? `
+                            <form data-resubmit-form data-proposal-id="${escapeHtml(p.id)}" class="mt-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
+                                <p class="text-xs font-semibold text-rose-900">Unggah Ulang Revisi Proposal</p>
+                                <p class="mt-0.5 text-[11px] text-rose-700">Setelah diunggah, proposal otomatis diteruskan kembali ke <strong>${escapeHtml(resubmitTargetLabel)}</strong>.</p>
+                                <div class="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                                    <input
+                                        type="file"
+                                        name="file_proposal"
+                                        accept="application/pdf,.pdf"
+                                        required
+                                        class="block w-full text-xs text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-rose-700 file:ring-1 file:ring-inset file:ring-rose-200 hover:file:bg-rose-50"
+                                    >
+                                    <button
+                                        type="submit"
+                                        class="shrink-0 cursor-pointer rounded-lg bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        Kirim Revisi
+                                    </button>
+                                </div>
+                            </form>
+                        ` : '';
+
+                        const finalButtons = isApproved ? `
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                ${p.file_final_path ? `
+                                    <button
+                                        type="button"
+                                        data-download-final="${escapeHtml(p.id)}"
+                                        data-download-title="${escapeHtml(p.judul_kegiatan)}"
+                                        class="cursor-pointer rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        Unduh Berkas Final BAUAK
+                                    </button>
+                                ` : ''}
+                                ${finalUrl ? `
+                                    <a href="${escapeHtml(finalUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                                        Preview Berkas Final
+                                    </a>
+                                ` : ''}
+                            </div>
+                        ` : '';
+
+                        return `
+                            <article class="rounded-xl border border-slate-200 p-4">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <h4 class="text-sm font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h4>
+                                        <p class="mt-0.5 text-xs text-slate-500">
+                                            Pelaksanaan ${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))} &bull;
+                                            Anggaran <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                        </p>
+                                    </div>
+                                    ${proposalStatusBadgeHtml(p.status)}
+                                </div>
+
+                                <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line">${escapeHtml(p.deskripsi || '-')}</p>
+
+                                <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                                    ${proposalUrl ? `<a href="${escapeHtml(proposalUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">Lihat Proposal PDF</a>` : ''}
+                                    <span class="text-slate-400">Pengaju: ${escapeHtml(p.nim_pengaju || '-')} &bull; Diajukan ${escapeHtml(window.formatDate(p.created_at))}</span>
+                                </div>
+
+                                ${renderApprovalLogs(p.approval_logs)}
+                                ${resubmitBox}
+                                ${finalButtons}
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        async function loadOrmawaProposals() {
+            el.ormawaProposalsContainer.innerHTML = '<p class="py-6 text-center text-xs text-slate-500">Memuat daftar proposal...</p>';
+            try {
+                const res = await apiRequest('/ormawa/proposals');
+                if (!res.ok) {
+                    el.ormawaProposalsContainer.innerHTML = `<p class="py-6 text-center text-xs text-rose-700">${escapeHtml(extractApiError(res.data, 'Gagal memuat daftar proposal.'))}</p>`;
+                    return false;
+                }
+                ormawaProposals = Array.isArray(res.data?.data) ? res.data.data : [];
+                updateOrmawaProposalStats(ormawaProposals);
+                renderOrmawaProposals();
+                return true;
+            } catch {
+                el.ormawaProposalsContainer.innerHTML = '<p class="py-6 text-center text-xs text-rose-700">Gagal terhubung ke server.</p>';
+                return false;
+            }
+        }
+
+        // ========================
+        // ADMIN (VERIFIKASI SK)
+        // ========================
         function updateAdminSkStats(list) {
             el.adminSkTotal.textContent = list.length;
             el.adminSkPending.textContent = list.filter((sk) => sk.status === 'pending').length;
@@ -491,28 +1010,29 @@
                         ${list.map((sk) => {
                             const ormawa = sk.ormawa?.nama_ormawa || `Ormawa #${sk.ormawa_id}`;
                             const singkatan = sk.ormawa?.singkatan ? ` (${sk.ormawa.singkatan})` : '';
-                            const pdfLink = sk.file_sk_url
-                                ? `<a href="${escapeHtml(sk.file_sk_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Preview PDF</a>`
+                            const pdfUrl = window.resolveStorageUrl(sk.file_sk_url, sk.file_sk_path);
+                            const pdfLink = pdfUrl
+                                ? `<a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Preview PDF</a>`
                                 : '<span class="text-slate-400">File tidak tersedia</span>';
                             return `
                                 <tr class="align-top">
                                     <td class="px-4 py-4">
                                         <p class="font-semibold text-slate-900">${escapeHtml(sk.nim || '-')}</p>
                                         ${window.getProdiFromNim?.(sk.nim) ? `<p class="mt-0.5 text-xs font-medium text-indigo-700">${escapeHtml(window.getProdiFromNim(sk.nim))}</p>` : ''}
-                                        <p class="mt-1 text-xs text-slate-500">Diajukan ${escapeHtml(formatDate(sk.created_at))}</p>
+                                        <p class="mt-1 text-xs text-slate-500">Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
                                     </td>
                                     <td class="px-4 py-4 text-slate-700">${escapeHtml(ormawa + singkatan)}</td>
                                     <td class="px-4 py-4 text-slate-700">${escapeHtml(sk.periode || '-')}</td>
                                     <td class="px-4 py-4">${pdfLink}</td>
-                                    <td class="px-4 py-4">${statusBadgeHtml(sk.status)}</td>
+                                    <td class="px-4 py-4">${skStatusBadgeHtml(sk.status)}</td>
                                     <td class="px-4 py-4">
                                         <form data-admin-sk-form data-sk-id="${escapeHtml(sk.id)}" class="min-w-64 space-y-2">
                                             <label class="sr-only" for="status-sk-${escapeHtml(sk.id)}">Status baru</label>
                                             <select id="status-sk-${escapeHtml(sk.id)}" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">
                                                 <option value="">Pilih status</option>
-                                                <option value="approved">approved</option>
-                                                <option value="rejected">rejected</option>
-                                                <option value="revoked">revoked</option>
+                                                <option value="approved">approved (Setujui)</option>
+                                                <option value="rejected">rejected (Tolak)</option>
+                                                <option value="revoked">revoked (Cabut)</option>
                                             </select>
                                             <label class="sr-only" for="catatan-sk-${escapeHtml(sk.id)}">Catatan admin</label>
                                             <textarea id="catatan-sk-${escapeHtml(sk.id)}" name="catatan_admin" rows="2" placeholder="Catatan (opsional)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">${escapeHtml(sk.catatan_admin || '')}</textarea>
@@ -534,8 +1054,7 @@
                 const query = status ? `?status=${encodeURIComponent(status)}` : '';
                 const res = await apiRequest(`/admin/sk${query}`);
                 if (!res.ok) {
-                    const message = res.data?.message || 'Daftar SK gagal dimuat.';
-                    el.adminSkList.innerHTML = `<p class="py-8 text-center text-sm text-rose-700">${escapeHtml(message)}</p>`;
+                    el.adminSkList.innerHTML = `<p class="py-8 text-center text-sm text-rose-700">${escapeHtml(extractApiError(res.data, 'Daftar SK gagal dimuat.'))}</p>`;
                     return false;
                 }
 
@@ -557,12 +1076,239 @@
             }
         }
 
-        el.adminSkSearch?.addEventListener('input', renderAdminSkList);
+        // ========================
+        // PEMBINA (TAHAP 1)
+        // ========================
+        function renderPembinaProposals() {
+            const term = el.pembinaSearch.value.trim().toLocaleLowerCase('id');
+            const list = pembinaProposals.filter((p) => {
+                if (!term) return true;
+                return [
+                    p.judul_kegiatan,
+                    p.deskripsi,
+                    p.nim_pengaju,
+                    p.ormawa?.nama_ormawa,
+                    p.ormawa?.singkatan,
+                ].join(' ').toLocaleLowerCase('id').includes(term);
+            });
 
-        el.adminSkStatusFilter?.addEventListener('change', async () => {
-            await loadAdminSkList();
-        });
+            el.pembinaQueueBadge.textContent = `${pembinaProposals.length} menunggu`;
+            el.pembinaResultCount.textContent = `${list.length} proposal`;
 
+            if (list.length === 0) {
+                el.pembinaProposalsList.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
+                        <p class="text-sm font-medium text-slate-700">${pembinaProposals.length ? 'Tidak ada proposal yang cocok dengan pencarian.' : 'Tidak ada proposal yang menunggu review Pembina.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            el.pembinaProposalsList.innerHTML = `
+                <div class="space-y-4">
+                    ${list.map((p) => {
+                        const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
+                        const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
+                        const pdfUrl = window.resolveStorageUrl(p.file_proposal_url, p.file_proposal_path);
+                        const prodi = window.getProdiFromNim?.(p.nim_pengaju);
+
+                        return `
+                            <article class="rounded-xl border border-slate-200 p-4 lg:p-5">
+                                <div class="grid gap-5 lg:grid-cols-12">
+                                    <div class="lg:col-span-7">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+                                                ${escapeHtml(ormawaName + ormawaTag)}
+                                            </span>
+                                            ${proposalStatusBadgeHtml(p.status)}
+                                        </div>
+                                        <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h3>
+                                        <p class="mt-1 text-xs text-slate-500">
+                                            Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
+                                            &bull; Pelaksanaan: <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong>
+                                            &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                        </p>
+                                        <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line sm:text-sm">${escapeHtml(p.deskripsi || '-')}</p>
+                                        ${pdfUrl ? `
+                                            <div class="mt-3">
+                                                <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                                    Preview Proposal PDF
+                                                </a>
+                                            </div>
+                                        ` : ''}
+                                        ${renderApprovalLogs(p.approval_logs)}
+                                    </div>
+
+                                    <div class="lg:col-span-5">
+                                        <form data-pembina-review-form data-proposal-id="${escapeHtml(p.id)}" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                            <p class="text-xs font-bold text-slate-800">Keputusan Review Pembina</p>
+                                            <div>
+                                                <label class="sr-only" for="pembina-aksi-${escapeHtml(p.id)}">Aksi Pembina</label>
+                                                <select id="pembina-aksi-${escapeHtml(p.id)}" name="aksi" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15">
+                                                    <option value="">Pilih keputusan</option>
+                                                    <option value="approved">approved (Setujui & teruskan ke Dekan)</option>
+                                                    <option value="revision">revision (Minta revisi ke Ormawa)</option>
+                                                    <option value="rejected">rejected (Tolak proposal)</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="sr-only" for="pembina-catatan-${escapeHtml(p.id)}">Catatan Pembina</label>
+                                                <textarea id="pembina-catatan-${escapeHtml(p.id)}" name="catatan" rows="3" placeholder="Catatan review (opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"></textarea>
+                                            </div>
+                                            <button type="submit" class="w-full cursor-pointer rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60">
+                                                Simpan Keputusan Pembina
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        async function loadPembinaProposals() {
+            el.pembinaProposalsList.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">Memuat antrian proposal...</p>';
+            try {
+                const res = await apiRequest('/pembina/proposals');
+                if (!res.ok) {
+                    el.pembinaProposalsList.innerHTML = `<p class="py-8 text-center text-sm text-rose-700">${escapeHtml(extractApiError(res.data, 'Gagal memuat proposal Pembina.'))}</p>`;
+                    return false;
+                }
+                pembinaProposals = Array.isArray(res.data?.data) ? res.data.data : [];
+                renderPembinaProposals();
+                return true;
+            } catch {
+                el.pembinaProposalsList.innerHTML = '<p class="py-8 text-center text-sm text-rose-700">Gagal terhubung ke server.</p>';
+                return false;
+            }
+        }
+
+        // ========================
+        // DEKAN (TAHAP 2)
+        // ========================
+        function renderDekanProposals() {
+            const term = el.dekanSearch.value.trim().toLocaleLowerCase('id');
+            const list = dekanProposals.filter((p) => {
+                if (!term) return true;
+                return [
+                    p.judul_kegiatan,
+                    p.deskripsi,
+                    p.nim_pengaju,
+                    p.ormawa?.nama_ormawa,
+                    p.ormawa?.singkatan,
+                ].join(' ').toLocaleLowerCase('id').includes(term);
+            });
+
+            el.dekanQueueBadge.textContent = `${dekanProposals.length} menunggu`;
+            el.dekanResultCount.textContent = `${list.length} proposal`;
+
+            if (list.length === 0) {
+                el.dekanProposalsList.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
+                        <p class="text-sm font-medium text-slate-700">${dekanProposals.length ? 'Tidak ada proposal yang cocok dengan pencarian.' : 'Tidak ada proposal yang menunggu review Dekan.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            el.dekanProposalsList.innerHTML = `
+                <div class="space-y-4">
+                    ${list.map((p) => {
+                        const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
+                        const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
+                        const pdfUrl = window.resolveStorageUrl(p.file_proposal_url, p.file_proposal_path);
+                        const prodi = window.getProdiFromNim?.(p.nim_pengaju);
+
+                        return `
+                            <article class="rounded-xl border border-slate-200 p-4 lg:p-5">
+                                <div class="grid gap-5 lg:grid-cols-12">
+                                    <div class="lg:col-span-7">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+                                                ${escapeHtml(ormawaName + ormawaTag)}
+                                            </span>
+                                            ${proposalStatusBadgeHtml(p.status)}
+                                        </div>
+                                        <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h3>
+                                        <p class="mt-1 text-xs text-slate-500">
+                                            Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
+                                            &bull; Pelaksanaan: <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong>
+                                            &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                        </p>
+                                        <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line sm:text-sm">${escapeHtml(p.deskripsi || '-')}</p>
+                                        ${pdfUrl ? `
+                                            <div class="mt-3">
+                                                <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
+                                                    Preview Proposal PDF
+                                                </a>
+                                            </div>
+                                        ` : ''}
+                                        ${renderApprovalLogs(p.approval_logs)}
+                                    </div>
+
+                                    <div class="lg:col-span-5">
+                                        <form data-dekan-review-form data-proposal-id="${escapeHtml(p.id)}" class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                            <p class="text-xs font-bold text-slate-800">Keputusan Review Dekan</p>
+                                            <div>
+                                                <label class="sr-only" for="dekan-aksi-${escapeHtml(p.id)}">Aksi Dekan</label>
+                                                <select id="dekan-aksi-${escapeHtml(p.id)}" name="aksi" data-dekan-aksi required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15">
+                                                    <option value="">Pilih keputusan</option>
+                                                    <option value="approved">approved (Setujui & unggah berkas BAUAK)</option>
+                                                    <option value="revision">revision (Minta revisi ke Ormawa)</option>
+                                                    <option value="rejected">rejected (Tolak proposal)</option>
+                                                </select>
+                                            </div>
+                                            <div data-dekan-file-wrapper class="hidden rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+                                                <label for="dekan-file-${escapeHtml(p.id)}" class="block text-[11px] font-semibold text-emerald-900">
+                                                    Berkas Disposisi Final BAUAK (PDF, maks. 5 MB) *
+                                                </label>
+                                                <input
+                                                    id="dekan-file-${escapeHtml(p.id)}"
+                                                    type="file"
+                                                    name="file_final"
+                                                    accept="application/pdf,.pdf"
+                                                    class="mt-1.5 block w-full text-xs text-slate-700 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 file:ring-1 file:ring-inset file:ring-emerald-200"
+                                                >
+                                            </div>
+                                            <div>
+                                                <label class="sr-only" for="dekan-catatan-${escapeHtml(p.id)}">Catatan Dekan</label>
+                                                <textarea id="dekan-catatan-${escapeHtml(p.id)}" name="catatan" rows="3" placeholder="Catatan review (opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"></textarea>
+                                            </div>
+                                            <button type="submit" class="w-full cursor-pointer rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60">
+                                                Simpan Keputusan Dekan
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        async function loadDekanProposals() {
+            el.dekanProposalsList.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">Memuat antrian proposal...</p>';
+            try {
+                const res = await apiRequest('/dekan/proposals');
+                if (!res.ok) {
+                    el.dekanProposalsList.innerHTML = `<p class="py-8 text-center text-sm text-rose-700">${escapeHtml(extractApiError(res.data, 'Gagal memuat proposal Dekan.'))}</p>`;
+                    return false;
+                }
+                dekanProposals = Array.isArray(res.data?.data) ? res.data.data : [];
+                renderDekanProposals();
+                return true;
+            } catch {
+                el.dekanProposalsList.innerHTML = '<p class="py-8 text-center text-sm text-rose-700">Gagal terhubung ke server.</p>';
+                return false;
+            }
+        }
+
+        // ========================
+        // EVENT LISTENERS
+        // ========================
         el.fileInput?.addEventListener('change', () => {
             const file = el.fileInput.files[0];
             if (!file) {
@@ -580,15 +1326,9 @@
             el.skErrorBox.classList.add('hidden');
 
             const file = el.fileInput.files[0];
-            if (!file || (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'))) {
-                el.skErrorBox.textContent = 'Silakan pilih file SK berformat PDF.';
-                el.skErrorBox.classList.remove('hidden');
-                return;
-            }
-
-            if (file.size > 2048 * 1024) {
-                el.skErrorBox.textContent = 'Ukuran file maksimal 2 MB.';
-                el.skErrorBox.classList.remove('hidden');
+            const check = isValidPdf(file, 2048 * 1024);
+            if (!check.ok) {
+                showBanner(el.skErrorBox, check.message, 'error');
                 return;
             }
 
@@ -607,22 +1347,18 @@
                 });
 
                 if (!res.ok) {
-                    const errors = res.data?.errors ? Object.values(res.data.errors).flat() : [];
-                    el.skErrorBox.textContent = errors[0] || res.data?.message || 'Gagal mengajukan SK.';
-                    el.skErrorBox.classList.remove('hidden');
+                    showBanner(el.skErrorBox, extractApiError(res.data, 'Gagal mengajukan SK.'), 'error');
                     return;
                 }
 
-                el.skSuccessBox.textContent = res.data?.message || 'Dokumen SK berhasil diunggah, menunggu verifikasi Admin.';
-                el.skSuccessBox.classList.remove('hidden');
+                showBanner(el.skSuccessBox, res.data?.message || 'Dokumen SK berhasil diunggah, menunggu verifikasi Admin.', 'success');
                 el.formSk.reset();
                 el.pdfFileName.textContent = 'Pilih dokumen PDF SK Pengurus';
                 el.pdfFileMeta.textContent = 'Format .pdf, maksimal 2 MB';
 
                 await loadSkStatus(false);
             } catch {
-                el.skErrorBox.textContent = 'Gagal terhubung ke server.';
-                el.skErrorBox.classList.remove('hidden');
+                showBanner(el.skErrorBox, 'Gagal terhubung ke server.', 'error');
             } finally {
                 el.btnSubmitSk.textContent = 'Ajukan SK Pengurus';
                 if (el.pendingLockBox.classList.contains('hidden')) {
@@ -630,6 +1366,162 @@
                 }
             }
         });
+
+        // Proposal Create
+        el.anggaranInput?.addEventListener('input', () => {
+            el.anggaranPreview.textContent = window.formatRupiah(el.anggaranInput.value || 0);
+        });
+
+        el.proposalFileInput?.addEventListener('change', () => {
+            const file = el.proposalFileInput.files[0];
+            if (!file) {
+                el.proposalFileName.textContent = 'Pilih dokumen PDF Proposal';
+                el.proposalFileMeta.textContent = 'Format .pdf, maksimal 5 MB';
+                return;
+            }
+            el.proposalFileName.textContent = file.name;
+            el.proposalFileMeta.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+        });
+
+        el.formProposal?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            el.proposalSuccessBox.classList.add('hidden');
+            el.proposalErrorBox.classList.add('hidden');
+
+            const file = el.proposalFileInput.files[0];
+            const check = isValidPdf(file, 5120 * 1024);
+            if (!check.ok) {
+                showBanner(el.proposalErrorBox, check.message, 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('judul_kegiatan', el.judulInput.value.trim());
+            formData.append('deskripsi', el.deskripsiInput.value.trim());
+            formData.append('tanggal_pelaksanaan', el.tanggalInput.value);
+            formData.append('anggaran', el.anggaranInput.value);
+            formData.append('file_proposal', file);
+
+            el.btnSubmitProposal.disabled = true;
+            el.btnSubmitProposal.textContent = 'Mengajukan...';
+
+            try {
+                const res = await apiRequest('/ormawa/proposals', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!res.ok) {
+                    showBanner(el.proposalErrorBox, extractApiError(res.data, 'Gagal mengajukan proposal.'), 'error');
+                    return;
+                }
+
+                showBanner(el.proposalSuccessBox, res.data?.message || 'Proposal berhasil diajukan ke Pembina.', 'success');
+                el.formProposal.reset();
+                el.anggaranPreview.textContent = 'Rp 0';
+                el.proposalFileName.textContent = 'Pilih dokumen PDF Proposal';
+                el.proposalFileMeta.textContent = 'Format .pdf, maksimal 5 MB';
+
+                await loadOrmawaProposals();
+            } catch {
+                showBanner(el.proposalErrorBox, 'Gagal terhubung ke server.', 'error');
+            } finally {
+                el.btnSubmitProposal.disabled = false;
+                el.btnSubmitProposal.textContent = 'Ajukan Proposal ke Pembina';
+            }
+        });
+
+        // Proposal Resubmit & Download Final
+        el.ormawaProposalSearch?.addEventListener('input', renderOrmawaProposals);
+        el.ormawaProposalFilter?.addEventListener('change', renderOrmawaProposals);
+
+        el.ormawaProposalsContainer?.addEventListener('submit', async (event) => {
+            const form = event.target.closest('[data-resubmit-form]');
+            if (!form) return;
+
+            event.preventDefault();
+            el.ormawaProposalActionMsg.classList.add('hidden');
+
+            const fileInput = form.querySelector('input[name="file_proposal"]');
+            const file = fileInput?.files?.[0];
+            const check = isValidPdf(file, 5120 * 1024);
+            if (!check.ok) {
+                showBanner(el.ormawaProposalActionMsg, check.message, 'error');
+                return;
+            }
+
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.textContent = 'Mengunggah...';
+
+            try {
+                const formData = new FormData();
+                formData.append('file_proposal', file);
+                const proposalId = encodeURIComponent(form.dataset.proposalId);
+                const res = await apiRequest(`/ormawa/proposals/${proposalId}/resubmit`, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!res.ok) {
+                    showBanner(el.ormawaProposalActionMsg, extractApiError(res.data, 'Gagal mengunggah ulang revisi.'), 'error');
+                    return;
+                }
+
+                await loadOrmawaProposals();
+                showBanner(el.ormawaProposalActionMsg, res.data?.message || 'Revisi proposal berhasil diunggah ulang.', 'success');
+            } catch {
+                showBanner(el.ormawaProposalActionMsg, 'Gagal terhubung ke server saat mengunggah revisi.', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Kirim Revisi';
+            }
+        });
+
+        el.ormawaProposalsContainer?.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-download-final]');
+            if (!button) return;
+
+            el.ormawaProposalActionMsg.classList.add('hidden');
+            button.disabled = true;
+            const originalText = button.textContent;
+            button.textContent = 'Mengunduh...';
+
+            try {
+                const proposalId = encodeURIComponent(button.dataset.downloadFinal);
+                const safeTitle = String(button.dataset.downloadTitle || 'proposal')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/(^-|-$)/g, '') || 'proposal';
+                const result = await window.downloadAuthenticatedFile(
+                    `/ormawa/proposals/${proposalId}/download-final`,
+                    `disposisi-final-${safeTitle}.pdf`
+                );
+
+                if (!result.ok) {
+                    showBanner(el.ormawaProposalActionMsg, result.message || 'Berkas final gagal diunduh.', 'error');
+                }
+            } catch {
+                showBanner(el.ormawaProposalActionMsg, 'Gagal mengunduh berkas final dari server.', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+
+        el.btnRefreshOrmawaProposals?.addEventListener('click', async () => {
+            el.btnRefreshOrmawaProposals.disabled = true;
+            el.ormawaProposalActionMsg.classList.add('hidden');
+            try {
+                await loadOrmawaProposals();
+            } finally {
+                el.btnRefreshOrmawaProposals.disabled = false;
+            }
+        });
+
+        // Admin
+        el.adminSkSearch?.addEventListener('input', renderAdminSkList);
+        el.adminSkStatusFilter?.addEventListener('change', loadAdminSkList);
 
         el.adminSkList?.addEventListener('submit', async (event) => {
             const form = event.target.closest('[data-admin-sk-form]');
@@ -653,18 +1545,17 @@
                 });
 
                 if (!res.ok) {
-                    const errors = res.data?.errors ? Object.values(res.data.errors).flat() : [];
-                    setAdminSkMessage(errors[0] || res.data?.message || 'Status SK gagal diperbarui.');
+                    showSectionBanner(el.adminSkMessage, extractApiError(res.data, 'Status SK gagal diperbarui.'), 'error');
                     return;
                 }
 
                 el.adminSkStatusFilter.value = '';
                 const refreshed = await loadAdminSkList();
                 if (refreshed) {
-                    setAdminSkMessage(res.data?.message || 'Status SK berhasil diperbarui.', 'success');
+                    showSectionBanner(el.adminSkMessage, res.data?.message || 'Status SK berhasil diperbarui.', 'success');
                 }
             } catch {
-                setAdminSkMessage('Gagal terhubung ke server saat memperbarui status SK.');
+                showSectionBanner(el.adminSkMessage, 'Gagal terhubung ke server saat memperbarui status SK.', 'error');
             } finally {
                 button.disabled = false;
                 button.textContent = 'Simpan Status';
@@ -682,13 +1573,145 @@
             }
         });
 
+        // Pembina
+        el.pembinaSearch?.addEventListener('input', renderPembinaProposals);
+
+        el.pembinaProposalsList?.addEventListener('submit', async (event) => {
+            const form = event.target.closest('[data-pembina-review-form]');
+            if (!form) return;
+
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            const formData = new FormData(form);
+            button.disabled = true;
+            button.textContent = 'Menyimpan...';
+            el.pembinaMessage.classList.add('hidden');
+
+            try {
+                const proposalId = encodeURIComponent(form.dataset.proposalId);
+                const res = await apiRequest(`/pembina/proposals/${proposalId}/review`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        aksi: formData.get('aksi'),
+                        catatan: String(formData.get('catatan') || '').trim(),
+                    }),
+                });
+
+                if (!res.ok) {
+                    showSectionBanner(el.pembinaMessage, extractApiError(res.data, 'Keputusan Pembina gagal disimpan.'), 'error');
+                    return;
+                }
+
+                const refreshed = await loadPembinaProposals();
+                if (refreshed) {
+                    showSectionBanner(el.pembinaMessage, res.data?.message || 'Keputusan Pembina berhasil disimpan.', 'success');
+                }
+            } catch {
+                showSectionBanner(el.pembinaMessage, 'Gagal terhubung ke server saat menyimpan review.', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Simpan Keputusan Pembina';
+            }
+        });
+
+        el.btnRefreshPembina?.addEventListener('click', async () => {
+            el.btnRefreshPembina.disabled = true;
+            el.pembinaMessage.classList.add('hidden');
+            try {
+                await loadPembinaProposals();
+            } finally {
+                el.btnRefreshPembina.disabled = false;
+            }
+        });
+
+        // Dekan
+        el.dekanSearch?.addEventListener('input', renderDekanProposals);
+
+        el.dekanProposalsList?.addEventListener('change', (event) => {
+            const select = event.target.closest('[data-dekan-aksi]');
+            if (!select) return;
+
+            const form = select.closest('form');
+            const wrapper = form?.querySelector('[data-dekan-file-wrapper]');
+            const fileInput = wrapper?.querySelector('input[name="file_final"]');
+            const needFile = select.value === 'approved';
+
+            wrapper?.classList.toggle('hidden', !needFile);
+            if (fileInput) {
+                fileInput.required = needFile;
+                if (!needFile) fileInput.value = '';
+            }
+        });
+
+        el.dekanProposalsList?.addEventListener('submit', async (event) => {
+            const form = event.target.closest('[data-dekan-review-form]');
+            if (!form) return;
+
+            event.preventDefault();
+            el.dekanMessage.classList.add('hidden');
+
+            const aksi = form.querySelector('select[name="aksi"]')?.value || '';
+            const catatan = form.querySelector('textarea[name="catatan"]')?.value.trim() || '';
+            const fileInput = form.querySelector('input[name="file_final"]');
+            const fileFinal = fileInput?.files?.[0] || null;
+
+            const formData = new FormData();
+            formData.append('aksi', aksi);
+            formData.append('catatan', catatan);
+
+            if (aksi === 'approved') {
+                const check = isValidPdf(fileFinal, 5120 * 1024);
+                if (!check.ok) {
+                    showSectionBanner(el.dekanMessage, `Berkas final BAUAK wajib valid: ${check.message}`, 'error');
+                    return;
+                }
+                formData.append('file_final', fileFinal);
+            }
+
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.textContent = 'Menyimpan...';
+
+            try {
+                const proposalId = encodeURIComponent(form.dataset.proposalId);
+                const res = await apiRequest(`/dekan/proposals/${proposalId}/review`, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!res.ok) {
+                    showSectionBanner(el.dekanMessage, extractApiError(res.data, 'Keputusan Dekan gagal disimpan.'), 'error');
+                    return;
+                }
+
+                const refreshed = await loadDekanProposals();
+                if (refreshed) {
+                    showSectionBanner(el.dekanMessage, res.data?.message || 'Keputusan Dekan berhasil disimpan.', 'success');
+                }
+            } catch {
+                showSectionBanner(el.dekanMessage, 'Gagal terhubung ke server saat menyimpan review.', 'error');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Simpan Keputusan Dekan';
+            }
+        });
+
+        el.btnRefreshDekan?.addEventListener('click', async () => {
+            el.btnRefreshDekan.disabled = true;
+            el.dekanMessage.classList.add('hidden');
+            try {
+                await loadDekanProposals();
+            } finally {
+                el.btnRefreshDekan.disabled = false;
+            }
+        });
+
+        // ========================
+        // RENDER UTAMA
+        // ========================
         async function renderDashboard(user) {
             if (!user) return;
 
-            const isAdmin = user.user_type === 'staff'
-                && Array.isArray(user.roles)
-                && user.roles.some((role) => String(role).toLowerCase() === 'admin');
-            el.pageTitle.textContent = isAdmin ? 'Verifikasi SK Pengurus' : 'Dashboard';
             el.namaUser.textContent = `Halo, ${user.nama}`;
             el.infoMahasiswaBiasa.classList.add('hidden');
             el.mahasiswaBiasaSection.classList.add('hidden');
@@ -696,6 +1719,8 @@
             el.pengurusSection.classList.add('hidden');
             el.adminSummarySection.classList.add('hidden');
             el.adminSkSection.classList.add('hidden');
+            el.pembinaSection.classList.add('hidden');
+            el.dekanSection.classList.add('hidden');
 
             if (user.user_type === 'mahasiswa') {
                 el.roleSubLabel.textContent = user.is_pengurus ? 'Pengurus Ormawa' : 'Akun Mahasiswa';
@@ -710,10 +1735,14 @@
                 }
 
                 if (user.is_pengurus) {
-                    el.statusUser.textContent = `Pengurus Aktif: ${user.ormawa?.nama_ormawa || 'Ormawa'}`;
+                    const namaOrmawa = user.ormawa?.nama_ormawa || 'Ormawa';
+                    const singkatan = user.ormawa?.singkatan ? ` (${user.ormawa.singkatan})` : '';
+                    el.pageTitle.textContent = 'Dashboard Pengurus';
+                    el.statusUser.textContent = `Pengurus Aktif: ${namaOrmawa}${singkatan}`;
                     el.pengurusSection.classList.remove('hidden');
-                    await loadSkStatus(true);
+                    await Promise.all([loadOrmawaProposals(), loadSkStatus(true)]);
                 } else {
+                    el.pageTitle.textContent = 'Dashboard Mahasiswa';
                     el.statusUser.textContent = 'Status: Mahasiswa Biasa (Belum mengaktifkan SK Pengurus)';
                     el.infoMahasiswaBiasa.classList.remove('hidden');
                     el.mahasiswaBiasaSection.classList.remove('hidden');
@@ -722,31 +1751,67 @@
                 }
             } else {
                 el.prodiBox?.classList.add('hidden');
-                const roles = (user.roles || []).join(', ');
+                const roles = Array.isArray(user.roles)
+                    ? user.roles.map((r) => String(r).toLowerCase())
+                    : [];
+                const isAdmin = roles.includes('admin');
+                const isPembina = roles.includes('pembina');
+                const isDekan = roles.includes('dekan');
+
+                const roleNames = [];
+                if (isAdmin) roleNames.push('Admin');
+                if (isPembina) roleNames.push('Pembina');
+                if (isDekan) roleNames.push('Dekan');
+
                 el.roleSubLabel.textContent = 'Akun Staf';
                 el.metaLabel.textContent = 'ID Penduduk';
                 el.metaValue.textContent = user.id_penduduk;
-                el.statusUser.textContent = `Role Staf: ${roles}`;
+                el.statusUser.textContent = `Role Staf: ${roleNames.join(', ') || '-'}`;
+                el.pageTitle.textContent = roleNames.length ? `Dashboard ${roleNames.join(' / ')}` : 'Dashboard Staf';
 
+                const tasks = [];
                 if (isAdmin) {
-                    el.pageTitle.textContent = 'Dashboard Admin';
                     el.adminSummarySection.classList.remove('hidden');
                     el.adminSkSection.classList.remove('hidden');
-                    await loadAdminSkList();
+                    tasks.push(loadAdminSkList());
                 }
+                if (isPembina) {
+                    el.pembinaSection.classList.remove('hidden');
+                    tasks.push(loadPembinaProposals());
+                }
+                if (isDekan) {
+                    el.dekanSection.classList.remove('hidden');
+                    tasks.push(loadDekanProposals());
+                }
+                await Promise.all(tasks);
             }
 
             el.loading.classList.add('hidden');
             el.ready.classList.remove('hidden');
         }
 
+        async function refreshAll() {
+            const refreshed = await window.loadAuthenticatedUser();
+            if (refreshed) {
+                await renderDashboard(refreshed);
+            }
+        }
+
         el.btnRefreshSk?.addEventListener('click', async () => {
             el.btnRefreshSk.disabled = true;
             try {
-                const refreshed = await window.loadAuthenticatedUser();
-                await renderDashboard(refreshed);
+                await refreshAll();
             } finally {
                 el.btnRefreshSk.disabled = false;
+            }
+        });
+
+        el.btnRefreshGlobal?.addEventListener('click', async () => {
+            el.btnRefreshGlobal.disabled = true;
+            try {
+                await refreshAll();
+            } finally {
+                el.btnRefreshGlobal.disabled = false;
             }
         });
 

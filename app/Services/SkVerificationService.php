@@ -7,10 +7,16 @@ use App\Models\SkVerification;
 use App\Models\StaffRole;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class SkVerificationService
 {
+    private function appendFileUrl(SkVerification $sk): void
+    {
+        $sk->file_sk_url = $sk->file_sk_path
+            ? '/storage/'.ltrim($sk->file_sk_path, '/')
+            : null;
+    }
+
     public function getOrmawas(): Collection
     {
         return Ormawa::orderBy('nama_ormawa')->get();
@@ -20,13 +26,18 @@ class SkVerificationService
     {
         $path = $file->store('sk_pengurus', 'public');
 
-        return SkVerification::create([
-            'nim'          => $nim,
-            'ormawa_id'    => $data['ormawa_id'],
-            'periode'      => $data['periode'],
+        $sk = SkVerification::create([
+            'nim' => $nim,
+            'ormawa_id' => $data['ormawa_id'],
+            'periode' => $data['periode'],
             'file_sk_path' => $path,
-            'status'       => 'pending',
+            'status' => 'pending',
         ]);
+
+        $loaded = $sk->load('ormawa');
+        $this->appendFileUrl($loaded);
+
+        return $loaded;
     }
 
     public function getByNim(string $nim): Collection
@@ -35,9 +46,7 @@ class SkVerificationService
             ->where('nim', $nim)
             ->latest()
             ->get()
-            ->each(function ($sk) {
-                $sk->file_sk_url = Storage::url($sk->file_sk_path);
-            });
+            ->each(fn (SkVerification $sk) => $this->appendFileUrl($sk));
     }
 
     public function getAll(?string $status = null): Collection
@@ -48,20 +57,21 @@ class SkVerificationService
             $query->where('status', $status);
         }
 
-        return $query->get()->each(function ($sk) {
-            $sk->file_sk_url = Storage::url($sk->file_sk_path);
-        });
+        return $query->get()->each(fn (SkVerification $sk) => $this->appendFileUrl($sk));
     }
 
     public function verify(SkVerification $sk, StaffRole $admin, array $data): SkVerification
     {
         $sk->update([
-            'status'        => $data['status'],
+            'status' => $data['status'],
             'catatan_admin' => $data['catatan_admin'] ?? null,
-            'verified_by'   => $admin->id,
-            'verified_at'   => now(),
+            'verified_by' => $admin->id,
+            'verified_at' => now(),
         ]);
 
-        return $sk->fresh('ormawa');
+        $fresh = $sk->fresh('ormawa');
+        $this->appendFileUrl($fresh);
+
+        return $fresh;
     }
 }

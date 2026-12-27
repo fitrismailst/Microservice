@@ -15,8 +15,8 @@ class SubmitSkRequest extends FormRequest
     {
         return [
             'ormawa_id' => 'required|exists:ormawas,id',
-            'periode'   => 'required|string|max:50',
-            'file_sk'   => 'required|file|mimes:pdf|max:2048',
+            'periode' => 'required|string|max:20',
+            'file_sk' => 'required|file|mimes:pdf|max:2048',
         ];
     }
 }

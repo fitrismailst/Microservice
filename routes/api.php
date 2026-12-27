@@ -13,15 +13,9 @@ Route::post('/auth/login/staff', [AuthController::class, 'loginStaff']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
-});
-
-//
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/auth/me', [AuthController::class, 'me']);
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     // Daftar Ormawa
-    Route::get('/ormawas', [SkVerificationController::class, 'listOrmawa']);
+    Route::get('/ormawas', [SkVerificationController::class, 'ormawas']);
 
     // Mahasiswa: Ajukan & Cek SK
     Route::post('/sk/submit', [SkVerificationController::class, 'submit']);
@@ -30,7 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin: Lihat & Verifikasi SK
     Route::middleware('staff:admin')->prefix('admin')->group(function () {
         Route::get('/sk', [SkVerificationController::class, 'indexAdmin']);
-        Route::post('/sk/{skVerification}/verify', [SkVerificationController::class, 'verify']);
+        Route::post('/sk/{sk}/verify', [SkVerificationController::class, 'verify']);
     });
 
     // Pengurus Ormawa (Otomatis aktif jika SK approved)
