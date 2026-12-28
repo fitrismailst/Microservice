@@ -1793,7 +1793,7 @@
                 if (isDekan) roleNames.push('Dekan');
 
                 el.roleSubLabel.textContent = 'Akun Staf';
-                el.metaLabel.textContent = 'ID Penduduk';
+                el.metaLabel.textContent = 'ID Staff';
                 el.metaValue.textContent = user.id_penduduk;
                 el.statusUser.textContent = `Role Staf: ${roleNames.join(', ') || '-'}`;
                 el.pageTitle.textContent = roleNames.length ? `Dashboard ${roleNames.join(' / ')}` : 'Dashboard Staf';

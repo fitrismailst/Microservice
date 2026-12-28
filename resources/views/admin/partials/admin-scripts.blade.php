@@ -504,7 +504,7 @@
             <table class="w-full min-w-[820px] text-left text-sm">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                        <th class="px-4 py-3">ID Penduduk</th>
+                        <th class="px-4 py-3">ID Staff</th>
                         <th class="px-4 py-3">Nama (SSO)</th>
                         <th class="px-4 py-3">Role</th>
                         <th class="px-4 py-3">Ormawa Binaan</th>

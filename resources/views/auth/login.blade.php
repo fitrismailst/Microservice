@@ -100,7 +100,7 @@
                             @csrf
                             <div>
                                 <div class="flex items-center justify-between">
-                                    <label for="id_penduduk" class="block text-sm font-medium text-slate-700">ID Penduduk</label>
+                                    <label for="id_penduduk" class="block text-sm font-medium text-slate-700">ID Staff</label>
                                     <span class="text-[11px] font-medium text-slate-500">Admin / Pembina / Dekan</span>
                                 </div>
                                 <input
@@ -113,7 +113,7 @@
                                     class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
                                 >
                                 <p class="mt-1.5 text-xs text-slate-500">
-                                    Masukkan ID Penduduk staf aktif Fakultas Teknik.
+                                    Masukkan ID Staff aktif Fakultas Teknik.
                                 </p>
                             </div>
 
@@ -217,7 +217,7 @@
 
                     if (!res.ok) {
                         const validationMsg = data?.errors ? Object.values(data.errors).flat()[0] : null;
-                        showError(validationMsg || data?.message || 'Periksa kembali NIM atau ID Penduduk Anda.');
+                        showError(validationMsg || data?.message || 'Periksa kembali NIM atau ID Staff Anda.');
                         return;
                     }
 

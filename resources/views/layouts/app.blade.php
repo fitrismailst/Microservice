@@ -469,7 +469,7 @@
                 }
             } else {
                 const roles = (user.roles || []).map((r) => r.toUpperCase()).join(', ');
-                document.getElementById('sidebarIdentityLabel').textContent = 'ID Penduduk';
+                document.getElementById('sidebarIdentityLabel').textContent = 'ID Staff';
                 document.getElementById('sidebarIdentityValue').textContent = user.id_penduduk;
                 if (sidebarProdiEl) {
                     sidebarProdiEl.classList.add('hidden');

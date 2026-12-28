@@ -33,7 +33,7 @@
     <div id="panelStaffSso" class="px-5 py-4 sm:px-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p class="text-xs text-slate-500">
-                Pembina &amp; Dekan login menggunakan <span class="font-mono font-semibold text-slate-700">id_penduduk</span> dari SSO UNUJA.
+                Pembina &amp; Dekan login menggunakan <span class="font-semibold text-slate-700">ID Staff</span> dari SSO UNUJA.
             </p>
             <div class="flex flex-wrap items-center gap-2">
                 <button
@@ -60,7 +60,7 @@
             <input
                 id="adminStaffSearch"
                 type="search"
-                placeholder="Cari ID Penduduk, nama, atau Ormawa binaan..."
+                placeholder="Cari ID Staff, nama, atau Ormawa binaan..."
                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
             >
             <label class="sr-only" for="adminStaffRoleFilter">Filter role staf</label>
@@ -147,7 +147,7 @@
         <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
             <div>
                 <h3 id="modalStaffRoleTitle" class="text-base font-bold text-slate-900">Tambah Staf SSO</h3>
-                <p class="mt-0.5 text-xs text-slate-500">Daftarkan Pembina atau Dekan berdasarkan ID Penduduk SSO UNUJA.</p>
+                <p class="mt-0.5 text-xs text-slate-500">Daftarkan Pembina atau Dekan berdasarkan ID Staff SSO UNUJA.</p>
             </div>
             <button type="button" data-close-modal="modalStaffRole" class="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800">
                 Tutup
@@ -160,7 +160,7 @@
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label for="inputStaffIdPenduduk" class="block text-sm font-medium text-slate-700">ID Penduduk (SSO) <span class="text-rose-600">*</span></label>
+                    <label for="inputStaffIdPenduduk" class="block text-sm font-medium text-slate-700">ID Staff (SSO) <span class="text-rose-600">*</span></label>
                     <input
                         id="inputStaffIdPenduduk"
                         name="id_penduduk"
