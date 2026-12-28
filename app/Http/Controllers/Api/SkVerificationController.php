@@ -9,6 +9,8 @@ use App\Models\SkVerification;
 use App\Services\SkVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SkVerificationController extends Controller
 {
@@ -71,6 +73,34 @@ class SkVerificationController extends Controller
         return response()->json([
             'success' => true,
             'data'    => $list,
+        ]);
+    }
+
+    /**
+     * Admin: Preview / unduh dokumen SK Pengurus (PDF) lewat endpoint terautentikasi.
+     * Tambahkan ?download=1 untuk memaksa unduhan.
+     */
+    public function file(Request $request, SkVerification $sk): StreamedResponse|JsonResponse
+    {
+        $path = $sk->file_sk_path;
+
+        if (! $path || ! Storage::disk('public')->exists($path)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Berkas SK (PDF) tidak ditemukan di server. File fisik mungkin belum tersalin atau telah terhapus; '
+                    .'minta mahasiswa mengunggah ulang SK (tolak pengajuan ini dengan catatan).',
+            ], 404);
+        }
+
+        $filename = basename($path);
+
+        if (filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN)) {
+            return Storage::disk('public')->download($path, $filename);
+        }
+
+        return Storage::disk('public')->response($path, $filename, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
         ]);
     }
 

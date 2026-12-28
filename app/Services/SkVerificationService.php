@@ -7,6 +7,7 @@ use App\Models\SkVerification;
 use App\Models\StaffRole;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class SkVerificationService
 {
@@ -14,6 +15,13 @@ class SkVerificationService
     {
         $sk->file_sk_url = $sk->file_sk_path
             ? '/storage/'.ltrim($sk->file_sk_path, '/')
+            : null;
+
+        // Penanda ketersediaan berkas fisik agar frontend bisa menampilkan pesan yang jelas
+        $sk->file_sk_available = (bool) $sk->file_sk_path
+            && Storage::disk('public')->exists($sk->file_sk_path);
+        $sk->file_sk_preview_url = $sk->file_sk_available
+            ? url("/api/admin/sk/{$sk->id}/file")
             : null;
     }
 

@@ -813,8 +813,14 @@
         const ormawaSingkatan = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
         const pembinaName = p.ormawa?.pembina?.nama_cache || p.ormawa?.pembina?.id_penduduk || 'Belum ditetapkan';
         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
-        const hasProposalFile = Boolean(p.file_proposal_path);
-        const hasFinalFile = p.status === 'approved_dekan' && Boolean(p.file_final_path);
+        const hasProposalFile = p.file_proposal_available !== undefined
+            ? Boolean(p.file_proposal_available)
+            : Boolean(p.file_proposal_path);
+        const hasFinalFile = p.status === 'approved_dekan' && (p.file_final_available !== undefined
+            ? Boolean(p.file_final_available)
+            : Boolean(p.file_final_path));
+        const proposalFileMissing = Boolean(p.file_proposal_path) && !hasProposalFile;
+        const finalFileMissing = p.status === 'approved_dekan' && Boolean(p.file_final_path) && !hasFinalFile;
         const logs = Array.isArray(p.approval_logs) ? p.approval_logs : [];
 
         const timelineHtml = logs.length
@@ -910,7 +916,9 @@
                             <button type="button" data-admin-file-download="/admin/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">
                                 Unduh Proposal (PDF)
                             </button>
-                        ` : '<span class="text-xs text-slate-400">Berkas proposal belum tersedia.</span>'}
+                        ` : (proposalFileMissing
+                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas proposal (PDF) tidak ditemukan di server — file fisik belum tersalin/terhapus.</span>'
+                            : '<span class="text-xs text-slate-400">Berkas proposal belum tersedia.</span>')}
 
                         ${hasFinalFile ? `
                             <button type="button" data-admin-file-preview="/admin/proposals/${escapeHtml(p.id)}/file/final" class="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60">
@@ -919,7 +927,9 @@
                             <button type="button" data-admin-file-download="/admin/proposals/${escapeHtml(p.id)}/file/final?download=1" data-filename="disposisi-final-${escapeHtml(p.id)}.pdf" class="cursor-pointer rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60">
                                 Unduh Disposisi Final (PDF)
                             </button>
-                        ` : ''}
+                        ` : (finalFileMissing
+                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas disposisi final (PDF) tidak ditemukan di server — file fisik belum tersalin/terhapus.</span>'
+                            : '')}
                     </div>
                 </div>
 

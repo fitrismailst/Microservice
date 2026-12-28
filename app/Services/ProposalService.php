@@ -7,6 +7,7 @@ use App\Models\Proposal;
 use App\Models\StaffRole;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class ProposalService
 {
@@ -18,6 +19,12 @@ class ProposalService
         $proposal->file_final_url = $proposal->file_final_path
             ? '/storage/'.ltrim($proposal->file_final_path, '/')
             : null;
+
+        // Penanda ketersediaan berkas fisik agar frontend bisa menampilkan pesan yang jelas
+        $proposal->file_proposal_available = (bool) $proposal->file_proposal_path
+            && Storage::disk('public')->exists($proposal->file_proposal_path);
+        $proposal->file_final_available = (bool) $proposal->file_final_path
+            && Storage::disk('public')->exists($proposal->file_final_path);
     }
 
     private function appendAdminFileUrls(Proposal $proposal): void

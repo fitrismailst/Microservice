@@ -5,11 +5,15 @@ use Illuminate\Support\Facades\Storage;
 
 // Rute Akses Publik Dokumen Storage (Mencegah 403 Forbidden pada Windows)
 Route::get('/storage/{path}', function (string $path) {
-    abort_unless(Storage::disk('public')->exists($path), 404);
+    // Tolak path traversal & path kosong
+    abort_if($path === '' || str_contains($path, '..') || str_contains($path, "\0"), 404);
 
-    $mimeType = Storage::disk('public')->mimeType($path) ?: 'application/pdf';
+    $disk = Storage::disk('public');
+    abort_unless($disk->exists($path), 404, 'Berkas tidak ditemukan di server.');
 
-    return response(Storage::disk('public')->get($path), 200, [
+    $mimeType = $disk->mimeType($path) ?: 'application/pdf';
+
+    return response($disk->get($path), 200, [
         'Content-Type' => $mimeType,
         'Content-Disposition' => 'inline; filename="'.basename($path).'"',
     ]);
