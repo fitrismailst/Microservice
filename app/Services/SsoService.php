@@ -14,9 +14,103 @@ class SsoService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim(config('services.sso.base_url'), '/');
+        $this->baseUrl = rtrim((string) config('services.sso.base_url'), '/');
         $this->devId   = (string) config('services.sso.dev_id');
         $this->xToken  = (string) config('services.sso.x_token');
+    }
+
+    /**
+     * Cek apakah mode bypass/mock aktif di .env (SSO_MOCK=true)
+     */
+    private function isMockEnabled(): bool
+    {
+        return filter_var(env('SSO_MOCK', false), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Data dummy sementara saat server SSO UNUJA sedang down (521/523)
+     */
+    private function mockFetchData(array $payload): array
+    {
+        $filter = $payload['filter'] ?? '';
+        $search = isset($payload['search']) ? trim((string) $payload['search']) : null;
+
+        if ($filter === 'mahasiswa') {
+            $nim = $search ?: '2321300001';
+
+            return [
+                'success' => true,
+                'data'    => [
+                    'data' => [
+                        [
+                            'nim'          => $nim,
+                            'id_penduduk'  => $nim,
+                            'nama'         => "Mahasiswa Dummy ({$nim})",
+                            'nama_lengkap' => "Mahasiswa Dummy ({$nim})",
+                            'id_fakultas'  => 'FT',
+                            'fakultas'     => 'Fakultas Teknik',
+                            'prodi'        => 'Informatika',
+                            'tahun_masuk'  => '2023',
+                        ],
+                    ],
+                ],
+            ];
+        }
+
+        if ($filter === 'dosen') {
+            $dosenList = [
+                [
+                    'id_penduduk'  => 'DOS-FT-01',
+                    'nidn'         => '0701018501',
+                    'nama'         => 'Pembina Dummy FT',
+                    'nama_lengkap' => 'Pembina Dummy FT',
+                    'id_fakultas'  => 'FT',
+                    'fakultas'     => 'Fakultas Teknik',
+                ],
+                [
+                    'id_penduduk'  => 'DEK-FT-01',
+                    'nidn'         => '0701018001',
+                    'nama'         => 'Dekan Dummy FT',
+                    'nama_lengkap' => 'Dekan Dummy FT',
+                    'id_fakultas'  => 'FT',
+                    'fakultas'     => 'Fakultas Teknik',
+                ],
+            ];
+
+            if ($search) {
+                $matched = array_values(array_filter(
+                    $dosenList,
+                    fn ($d) => str_contains(strtolower($d['id_penduduk']), strtolower($search))
+                        || str_contains(strtolower($d['nama']), strtolower($search))
+                ));
+
+                // Jika mencari ID dosen lain di luar seeder, tetap buatkan dummy agar tidak 404
+                if (empty($matched)) {
+                    $matched = [[
+                        'id_penduduk'  => $search,
+                        'nidn'         => '0700000000',
+                        'nama'         => "Dosen Dummy ({$search})",
+                        'nama_lengkap' => "Dosen Dummy ({$search})",
+                        'id_fakultas'  => 'FT',
+                        'fakultas'     => 'Fakultas Teknik',
+                    ]];
+                }
+
+                $dosenList = $matched;
+            }
+
+            return [
+                'success' => true,
+                'data'    => [
+                    'data' => $dosenList,
+                ],
+            ];
+        }
+
+        return [
+            'success' => true,
+            'data'    => ['data' => []],
+        ];
     }
 
     /**
@@ -46,6 +140,10 @@ class SsoService
      */
     public function fetchData(array $payload): array
     {
+        if ($this->isMockEnabled()) {
+            return $this->mockFetchData($payload);
+        }
+
         $url = $this->getDataUrl();
 
         $response = Http::withHeaders([
