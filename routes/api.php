@@ -1,13 +1,18 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAccountController;
+use App\Http\Controllers\Api\AdminOrmawaController;
+use App\Http\Controllers\Api\AdminProposalController;
+use App\Http\Controllers\Api\AdminStaffRoleController;
 use App\Http\Controllers\Api\AuthController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\SkVerificationController;
 use App\Http\Controllers\Api\ProposalController;
+use App\Http\Controllers\Api\SkVerificationController;
+use Illuminate\Support\Facades\Route;
 
 // Public Auth Routes
 Route::post('/auth/login/mahasiswa', [AuthController::class, 'loginMahasiswa']);
 Route::post('/auth/login/staff', [AuthController::class, 'loginStaff']);
+Route::post('/auth/login/admin', [AuthController::class, 'loginAdmin']);
 
 // Protected Routes (Wajib Bearer Token)
 Route::middleware('auth:sanctum')->group(function () {
@@ -21,10 +26,34 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/sk/submit', [SkVerificationController::class, 'submit']);
     Route::get('/sk/my-status', [SkVerificationController::class, 'myStatus']);
 
-    // Admin: Lihat & Verifikasi SK
+    // Admin Kemahasiswaan
     Route::middleware('staff:admin')->prefix('admin')->group(function () {
+        // Verifikasi SK Pengurus
         Route::get('/sk', [SkVerificationController::class, 'indexAdmin']);
         Route::post('/sk/{sk}/verify', [SkVerificationController::class, 'verify']);
+
+        // Manajemen Data Ormawa (CRUD)
+        Route::get('/ormawa', [AdminOrmawaController::class, 'index']);
+        Route::post('/ormawa', [AdminOrmawaController::class, 'store']);
+        Route::put('/ormawa/{ormawa}', [AdminOrmawaController::class, 'update']);
+        Route::patch('/ormawa/{ormawa}/status', [AdminOrmawaController::class, 'updateStatus']);
+        Route::delete('/ormawa/{ormawa}', [AdminOrmawaController::class, 'destroy']);
+
+        // Manajemen Staf & Role SSO (Pembina & Dekan)
+        Route::get('/staff-roles', [AdminStaffRoleController::class, 'index']);
+        Route::post('/staff-roles', [AdminStaffRoleController::class, 'store']);
+        Route::put('/staff-roles/{staffRole}', [AdminStaffRoleController::class, 'update']);
+
+        // Manajemen Akun Admin Lokal (CRUD)
+        Route::get('/admins', [AdminAccountController::class, 'index']);
+        Route::post('/admins', [AdminAccountController::class, 'store']);
+        Route::put('/admins/{admin}', [AdminAccountController::class, 'update']);
+        Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy']);
+
+        // Monitoring Proposal (Read-Only)
+        Route::get('/proposals', [AdminProposalController::class, 'index']);
+        Route::get('/proposals/{proposal}', [AdminProposalController::class, 'show']);
+        Route::get('/proposals/{proposal}/file/{type}', [AdminProposalController::class, 'file']);
     });
 
     // Pengurus Ormawa (Otomatis aktif jika SK approved)

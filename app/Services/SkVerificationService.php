@@ -19,7 +19,7 @@ class SkVerificationService
 
     public function getOrmawas(): Collection
     {
-        return Ormawa::orderBy('nama_ormawa')->get();
+        return Ormawa::where('is_active', true)->orderBy('nama_ormawa')->get();
     }
 
     public function submit(string $nim, array $data, UploadedFile $file): SkVerification

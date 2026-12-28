@@ -20,6 +20,61 @@ class ProposalService
             : null;
     }
 
+    private function appendAdminFileUrls(Proposal $proposal): void
+    {
+        $this->appendFileUrls($proposal);
+
+        $proposal->file_proposal_preview_url = $proposal->file_proposal_path
+            ? url("/api/admin/proposals/{$proposal->id}/file/proposal")
+            : null;
+        $proposal->file_proposal_download_url = $proposal->file_proposal_path
+            ? url("/api/admin/proposals/{$proposal->id}/file/proposal?download=1")
+            : null;
+        $proposal->file_final_preview_url = $proposal->file_final_path
+            ? url("/api/admin/proposals/{$proposal->id}/file/final")
+            : null;
+        $proposal->file_final_download_url = $proposal->file_final_path
+            ? url("/api/admin/proposals/{$proposal->id}/file/final?download=1")
+            : null;
+    }
+
+    public function getAllForAdmin(?string $status = null, ?int $ormawaId = null, ?string $search = null): Collection
+    {
+        $query = Proposal::with([
+            'ormawa.pembina',
+            'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
+            'approvalLogs.actor',
+        ])->latest();
+
+        if ($status !== null && $status !== '') {
+            $query->where('status', $status);
+        }
+
+        if ($ormawaId !== null) {
+            $query->where('ormawa_id', $ormawaId);
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $term = trim($search);
+            $query->where('judul_kegiatan', 'like', "%{$term}%");
+        }
+
+        return $query->get()->each(fn (Proposal $p) => $this->appendAdminFileUrls($p));
+    }
+
+    public function getDetailForAdmin(Proposal $proposal): Proposal
+    {
+        $loaded = $proposal->load([
+            'ormawa.pembina',
+            'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
+            'approvalLogs.actor',
+        ]);
+
+        $this->appendAdminFileUrls($loaded);
+
+        return $loaded;
+    }
+
     public function getByOrmawa(int $ormawaId): Collection
     {
         return Proposal::with('approvalLogs.actor')

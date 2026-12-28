@@ -13,6 +13,11 @@ class Ormawa extends Model
         'singkatan',
         'id_fakultas',
         'pembina_id',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     public function pembina(): BelongsTo
