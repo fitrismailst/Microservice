@@ -68,6 +68,14 @@ class SkVerificationService
         return $query->get()->each(fn (SkVerification $sk) => $this->appendFileUrl($sk));
     }
 
+    public function getDetail(SkVerification $sk): SkVerification
+    {
+        $loaded = $sk->load(['ormawa', 'verifier']);
+        $this->appendFileUrl($loaded);
+
+        return $loaded;
+    }
+
     public function verify(SkVerification $sk, StaffRole $admin, array $data): SkVerification
     {
         $sk->update([
@@ -77,7 +85,7 @@ class SkVerificationService
             'verified_at' => now(),
         ]);
 
-        $fresh = $sk->fresh('ormawa');
+        $fresh = $sk->fresh(['ormawa', 'verifier']);
         $this->appendFileUrl($fresh);
 
         return $fresh;

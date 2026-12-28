@@ -38,6 +38,14 @@ class SsoService
         if ($filter === 'mahasiswa') {
             $nim = $search ?: '2321300001';
 
+            // Pada mode mock, hanya izinkan format NIM numerik (cegah ID staf/dosen lolos)
+            if (! preg_match('/^\d+$/', $nim)) {
+                return [
+                    'success' => true,
+                    'data'    => ['data' => []],
+                ];
+            }
+
             return [
                 'success' => true,
                 'data'    => [

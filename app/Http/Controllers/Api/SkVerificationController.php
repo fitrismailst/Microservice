@@ -76,6 +76,14 @@ class SkVerificationController extends Controller
         ]);
     }
 
+    public function showAdmin(SkVerification $sk): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data'    => $this->skService->getDetail($sk),
+        ]);
+    }
+
     /**
      * Admin: Preview / unduh dokumen SK Pengurus (PDF) lewat endpoint terautentikasi.
      * Tambahkan ?download=1 untuk memaksa unduhan.
@@ -106,9 +114,18 @@ class SkVerificationController extends Controller
 
     public function verify(VerifySkRequest $request, SkVerification $sk): JsonResponse
     {
+        $staffRole = $request->attributes->get('staff_role');
+
+        if (! $staffRole) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data role Admin tidak ditemukan pada request.',
+            ], 403);
+        }
+
         $updated = $this->skService->verify(
             $sk,
-            $request->attributes->get('staff_role'),
+            $staffRole,
             $request->validated()
         );
 

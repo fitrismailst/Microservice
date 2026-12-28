@@ -17,7 +17,7 @@ class EnsureStaffRole
             return response()->json(['message' => 'Akses khusus staf.'], 403);
         }
 
-        $staff = StaffRole::where('id_penduduk', $user->identifier)
+        $staff = StaffRole::where('id_penduduk', trim((string) $user->identifier))
             ->whereIn('role', $roles)
             ->where('is_active', true)
             ->first();

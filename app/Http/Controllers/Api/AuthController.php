@@ -22,7 +22,16 @@ class AuthController extends Controller
             'nim' => 'required|string',
         ]);
 
-        $nim = $request->input('nim');
+        $nim = trim($request->input('nim'));
+
+        // Cegah ID staf (Admin/Pembina/Dekan) login melalui endpoint mahasiswa
+        if (StaffRole::where('id_penduduk', $nim)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'ID ini terdaftar sebagai Staf (Admin/Pembina/Dekan). Silakan login melalui tab Staf.',
+            ], 403);
+        }
+
         $ssoResponse = $sso->getMahasiswa($nim);
         $list = $ssoResponse['data']['data'] ?? [];
 

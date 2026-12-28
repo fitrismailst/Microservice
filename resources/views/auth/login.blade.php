@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Masuk — SIPENGKO</title>
+    <style>html.checking-auth main { visibility: hidden; }</style>
+    <script>
+        if (localStorage.getItem('sipengko_token')) {
+            document.documentElement.classList.add('checking-auth');
+        }
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -148,11 +154,14 @@
                     },
                 }).then((res) => {
                     if (res.ok) {
-                        window.location.href = '/dashboard';
+                        window.location.replace('/dashboard');
                     } else {
                         localStorage.removeItem('sipengko_token');
+                        document.documentElement.classList.remove('checking-auth');
                     }
-                }).catch(() => {});
+                }).catch(() => {
+                    document.documentElement.classList.remove('checking-auth');
+                });
             }
 
             const tabMahasiswa = document.getElementById('tabMahasiswa');
