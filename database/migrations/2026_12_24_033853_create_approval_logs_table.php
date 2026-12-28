@@ -8,6 +8,8 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::connection('mysql_log')->dropIfExists('approval_logs');
+
         Schema::connection('mysql_log')->create('approval_logs', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('proposal_id')->index();
