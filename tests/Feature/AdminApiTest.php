@@ -498,4 +498,87 @@ class AdminApiTest extends TestCase
         $this->getJson("/api/admin/proposals/{$prop1->id}/file/invalid")
             ->assertStatus(404);
     }
+
+    public function test_admin_sk_pdf_preview_download_and_missing_file_handling(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('sk_pengurus/ada.pdf', '%PDF-1.4 sk');
+
+        $ormawa = Ormawa::create(['nama_ormawa' => 'BEM FT', 'singkatan' => 'BEM-FT', 'id_fakultas' => 2, 'is_active' => true]);
+
+        $skAda = \App\Models\SkVerification::create([
+            'nim' => '2321300001',
+            'ormawa_id' => $ormawa->id,
+            'file_sk_path' => 'sk_pengurus/ada.pdf',
+            'periode' => '2025/2026',
+            'status' => 'pending',
+        ]);
+        $skHilang = \App\Models\SkVerification::create([
+            'nim' => '2321500098',
+            'ormawa_id' => $ormawa->id,
+            'file_sk_path' => 'sk_pengurus/hilang.pdf',
+            'periode' => '2025/2026',
+            'status' => 'approved',
+        ]);
+
+        // Non-admin ditolak
+        $mhs = User::create([
+            'identifier' => '2321300001',
+            'user_type' => 'mahasiswa',
+            'role' => 'mahasiswa',
+            'name' => 'Mahasiswa',
+            'email' => '2321300001@sipengko.local',
+        ]);
+        Sanctum::actingAs($mhs);
+        $this->getJson("/api/admin/sk/{$skAda->id}/file")->assertStatus(403);
+
+        Sanctum::actingAs($this->adminUser);
+
+        // Daftar SK memuat penanda ketersediaan berkas fisik
+        $list = $this->getJson('/api/admin/sk')->assertOk()->json('data');
+        $byId = collect($list)->keyBy('id');
+        $this->assertTrue($byId[$skAda->id]['file_sk_available']);
+        $this->assertNotNull($byId[$skAda->id]['file_sk_preview_url']);
+        $this->assertFalse($byId[$skHilang->id]['file_sk_available']);
+        $this->assertNull($byId[$skHilang->id]['file_sk_preview_url']);
+
+        // Preview inline & unduh untuk berkas yang ada
+        $this->get("/api/admin/sk/{$skAda->id}/file")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+        $this->get("/api/admin/sk/{$skAda->id}/file?download=1")->assertOk();
+
+        // Berkas yang hilang: 404 JSON dengan pesan jelas (bukan halaman error mentah)
+        $this->getJson("/api/admin/sk/{$skHilang->id}/file")
+            ->assertStatus(404)
+            ->assertJsonPath('success', false);
+
+        // Rute publik /storage: ada => 200, hilang/traversal => 404
+        $this->get('/storage/sk_pengurus/ada.pdf')->assertOk();
+        $this->get('/storage/sk_pengurus/hilang.pdf')->assertStatus(404);
+        $this->get('/storage/sk_pengurus/..%2F..%2F.env')->assertStatus(404);
+
+        // Proposal: penanda ketersediaan berkas
+        Storage::disk('public')->put('proposals/ada.pdf', '%PDF-1.4 proposal');
+        $prop = Proposal::create([
+            'ormawa_id' => $ormawa->id,
+            'nim_pengaju' => '23001',
+            'judul_kegiatan' => 'Seminar',
+            'deskripsi' => 'Deskripsi',
+            'tanggal_pelaksanaan' => '2026-12-30',
+            'anggaran' => 1000000,
+            'file_proposal_path' => 'proposals/ada.pdf',
+            'file_final_path' => 'disposisi_final/hilang.pdf',
+            'status' => 'approved_dekan',
+        ]);
+
+        $this->getJson("/api/admin/proposals/{$prop->id}")
+            ->assertOk()
+            ->assertJsonPath('data.file_proposal_available', true)
+            ->assertJsonPath('data.file_final_available', false);
+
+        $this->getJson("/api/admin/proposals/{$prop->id}/file/final")
+            ->assertStatus(404)
+            ->assertJsonPath('success', false);
+    }
 }

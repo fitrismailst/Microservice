@@ -207,43 +207,120 @@
             }
         };
 
-        window.previewAuthenticatedFile = async function (endpoint) {
-            const token = localStorage.getItem('sipengko_token');
-            const res = await fetch(`${API_BASE}${endpoint}`, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/pdf, application/json',
-                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-                },
-            });
-
-            if (res.status === 401) {
-                localStorage.removeItem('sipengko_token');
-                window.location.href = '/login';
-                return { ok: false, message: 'Sesi berakhir. Silakan login kembali.' };
+        // Toast ringan untuk pesan error/info (tanpa dependensi tambahan)
+        window.showToast = function (message, tone = 'error') {
+            let host = document.getElementById('toastHost');
+            if (!host) {
+                host = document.createElement('div');
+                host.id = 'toastHost';
+                host.className = 'fixed right-4 bottom-4 z-[60] flex w-full max-w-sm flex-col gap-2';
+                document.body.appendChild(host);
             }
-
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                return { ok: false, message: err?.message || 'Gagal membuka pratinjau berkas PDF.' };
-            }
-
-            const blob = await res.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const win = window.open(blobUrl, '_blank', 'noopener');
-            if (!win) {
-                const link = document.createElement('a');
-                link.href = blobUrl;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-            }
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-
-            return { ok: true };
+            const tones = {
+                error: 'border-rose-200 bg-rose-50 text-rose-800',
+                success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+                info: 'border-slate-200 bg-white text-slate-800',
+            };
+            const item = document.createElement('div');
+            item.setAttribute('role', 'alert');
+            item.className = `rounded-xl border px-4 py-3 text-xs leading-relaxed shadow-lg ${tones[tone] || tones.info}`;
+            item.textContent = message;
+            host.appendChild(item);
+            setTimeout(() => item.remove(), 7000);
         };
+
+        // Buka tab kosong secara sinkron (agar tidak diblokir popup-blocker), lalu isi setelah fetch selesai.
+        function openPendingTab() {
+            const tab = window.open('', '_blank');
+            if (tab) {
+                try {
+                    tab.opener = null;
+                    tab.document.title = 'Memuat dokumen...';
+                    tab.document.body.style.cssText = 'font-family:sans-serif;color:#475569;padding:2rem';
+                    tab.document.body.textContent = 'Memuat dokumen PDF...';
+                } catch { /* abaikan */ }
+            }
+            return tab;
+        }
+
+        async function showBlobInTab(tab, blob) {
+            const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            if (tab && !tab.closed) {
+                tab.location.href = blobUrl;
+            } else {
+                // Fallback jika tab tidak dapat dibuat (popup-blocker): navigasi di tab saat ini
+                window.location.href = blobUrl;
+            }
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 120000);
+        }
+
+        // Preview PDF lewat endpoint API terautentikasi (Bearer token Sanctum)
+        window.previewAuthenticatedFile = async function (endpoint) {
+            const tab = openPendingTab();
+            const token = localStorage.getItem('sipengko_token');
+
+            try {
+                const res = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/pdf, application/json',
+                        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                    },
+                });
+
+                if (res.status === 401) {
+                    tab?.close();
+                    localStorage.removeItem('sipengko_token');
+                    window.location.href = '/login';
+                    return { ok: false, message: 'Sesi berakhir. Silakan login kembali.' };
+                }
+
+                if (!res.ok) {
+                    tab?.close();
+                    const err = await res.json().catch(() => ({}));
+                    return { ok: false, message: err?.message || 'Gagal membuka pratinjau berkas PDF.' };
+                }
+
+                await showBlobInTab(tab, await res.blob());
+                return { ok: true };
+            } catch {
+                tab?.close();
+                return { ok: false, message: 'Gagal terhubung ke server saat membuka berkas PDF.' };
+            }
+        };
+
+        // Preview PDF dari URL publik /storage/... dengan penanganan 404 yang ramah
+        window.openStorageFile = async function (url) {
+            const tab = openPendingTab();
+            try {
+                const res = await fetch(url, { headers: { 'Accept': 'application/pdf' } });
+                if (!res.ok) {
+                    tab?.close();
+                    const message = res.status === 404
+                        ? 'Berkas PDF tidak ditemukan di server. File fisik mungkin belum tersalin atau sudah terhapus; minta pengunggah mengirim ulang dokumen.'
+                        : `Gagal membuka berkas PDF (kode ${res.status}).`;
+                    window.showToast(message, 'error');
+                    return { ok: false, message };
+                }
+                await showBlobInTab(tab, await res.blob());
+                return { ok: true };
+            } catch {
+                tab?.close();
+                const message = 'Gagal terhubung ke server saat membuka berkas PDF.';
+                window.showToast(message, 'error');
+                return { ok: false, message };
+            }
+        };
+
+        // Semua tautan <a href="/storage/..."> dialihkan lewat helper agar 404 tidak menampilkan halaman error mentah
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href^="/storage/"]');
+            if (!link) return;
+            if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+            e.preventDefault();
+            window.openStorageFile(link.getAttribute('href'));
+        });
 
         window.downloadAuthenticatedFile = async function (endpoint, fallbackFilename = 'dokumen.pdf') {
             const token = localStorage.getItem('sipengko_token');

@@ -30,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('staff:admin')->prefix('admin')->group(function () {
         // Verifikasi SK Pengurus
         Route::get('/sk', [SkVerificationController::class, 'indexAdmin']);
+        Route::get('/sk/{sk}/file', [SkVerificationController::class, 'file']);
         Route::post('/sk/{sk}/verify', [SkVerificationController::class, 'verify']);
 
         // Manajemen Data Ormawa (CRUD)
