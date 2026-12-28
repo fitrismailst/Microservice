@@ -192,6 +192,59 @@
             }
         };
 
+        window.formatDateTime = function (iso) {
+            if (!iso) return '-';
+            try {
+                return new Intl.DateTimeFormat('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                }).format(new Date(iso));
+            } catch {
+                return String(iso);
+            }
+        };
+
+        window.previewAuthenticatedFile = async function (endpoint) {
+            const token = localStorage.getItem('sipengko_token');
+            const res = await fetch(`${API_BASE}${endpoint}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/pdf, application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                },
+            });
+
+            if (res.status === 401) {
+                localStorage.removeItem('sipengko_token');
+                window.location.href = '/login';
+                return { ok: false, message: 'Sesi berakhir. Silakan login kembali.' };
+            }
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                return { ok: false, message: err?.message || 'Gagal membuka pratinjau berkas PDF.' };
+            }
+
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const win = window.open(blobUrl, '_blank', 'noopener');
+            if (!win) {
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+
+            return { ok: true };
+        };
+
         window.downloadAuthenticatedFile = async function (endpoint, fallbackFilename = 'dokumen.pdf') {
             const token = localStorage.getItem('sipengko_token');
             const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -330,21 +383,24 @@
                 const menuTitle = activeRoles.map((role) => roleLabels[role]).join(' / ') || 'Staf';
 
                 heading.textContent = `Menu ${menuTitle}`;
-                items = [
-                    { href: '#section-status', label: 'Ringkasan Akun', active: true },
-                ];
+                items = [];
 
                 if (roles.includes('admin')) {
-                    items.push({ href: '#section-admin-summary', label: 'Statistik Admin' });
-                    items.push({ href: '#section-verifikasi-sk', label: 'Verifikasi SK Pengurus' });
+                    items.push({ href: '#section-admin-summary', label: 'Dashboard Admin', adminTab: 'dashboard', active: true });
+                    items.push({ href: '#section-verifikasi-sk', label: 'Verifikasi SK Pengurus', adminTab: 'verifikasi-sk' });
+                    items.push({ href: '#section-admin-ormawa', label: 'Data Ormawa', adminTab: 'ormawa' });
+                    items.push({ href: '#section-admin-staff', label: 'Manajemen Staf & Pembina', adminTab: 'staff' });
+                    items.push({ href: '#section-admin-proposals', label: 'Monitoring Proposal', adminTab: 'proposals' });
+                } else {
+                    items.push({ href: '#section-status', label: 'Ringkasan Akun', active: true });
                 }
 
                 if (roles.includes('pembina')) {
-                    items.push({ href: '#section-pembina-proposals', label: 'Review Proposal Pembina' });
+                    items.push({ href: '#section-pembina-proposals', label: 'Review Proposal Pembina', adminTab: roles.includes('admin') ? 'pembina' : null });
                 }
 
                 if (roles.includes('dekan')) {
-                    items.push({ href: '#section-dekan-proposals', label: 'Review Proposal Dekan' });
+                    items.push({ href: '#section-dekan-proposals', label: 'Review Proposal Dekan', adminTab: roles.includes('admin') ? 'dekan' : null });
                 }
             }
 
@@ -352,15 +408,28 @@
                 const cls = item.active
                     ? 'bg-indigo-50 text-indigo-700 font-semibold'
                     : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900';
-                return `<a href="${item.href}" data-nav-link class="block rounded-xl px-3 py-2 text-sm transition ${cls}">${escapeHtml(item.label)}</a>`;
+                const tabAttr = item.adminTab ? ` data-admin-tab="${escapeHtml(item.adminTab)}"` : '';
+                return `<a href="${item.href}" data-nav-link${tabAttr} class="block rounded-xl px-3 py-2 text-sm transition ${cls}">${escapeHtml(item.label)}</a>`;
             }).join('');
 
+            window.setActiveSidebarItem = function (matcher) {
+                nav.querySelectorAll('[data-nav-link]').forEach((el) => {
+                    const isMatch = typeof matcher === 'function' ? matcher(el) : el.dataset.adminTab === matcher;
+                    el.className = isMatch
+                        ? 'block rounded-xl bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition'
+                        : 'block rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
+                });
+            };
+
             nav.querySelectorAll('[data-nav-link]').forEach((link) => {
-                link.addEventListener('click', () => {
-                    nav.querySelectorAll('[data-nav-link]').forEach((el) => {
-                        el.className = 'block rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
-                    });
-                    link.className = 'block rounded-xl bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition';
+                link.addEventListener('click', (e) => {
+                    if (link.dataset.adminTab && typeof window.activateAdminView === 'function') {
+                        e.preventDefault();
+                        window.activateAdminView(link.dataset.adminTab);
+                        window.closeMobileSidebar?.();
+                        return;
+                    }
+                    window.setActiveSidebarItem((el) => el === link);
                     window.closeMobileSidebar?.();
                 });
             });

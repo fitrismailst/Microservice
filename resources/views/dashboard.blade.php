@@ -377,10 +377,10 @@
         </div>
 
         <!-- 4. Area Admin: Ringkasan & Verifikasi SK -->
-        <section id="section-admin-summary" class="hidden space-y-4">
+        <section id="section-admin-summary" class="hidden space-y-5">
             <div>
                 <h2 class="text-xl font-bold text-slate-900">Dashboard Admin</h2>
-                <p class="mt-1 text-sm text-slate-500">Ringkasan data pengajuan SK yang tersedia melalui endpoint Admin.</p>
+                <p class="mt-1 text-sm text-slate-500">Ringkasan data SK pengurus, Ormawa, staf, dan proposal kegiatan.</p>
             </div>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
@@ -388,7 +388,7 @@
                     <p id="adminSkTotal" class="mt-3 text-3xl font-bold text-slate-900">-</p>
                 </article>
                 <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Menunggu Verifikasi</p>
+                    <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">SK Menunggu Verifikasi</p>
                     <p id="adminSkPending" class="mt-3 text-3xl font-bold text-amber-700">-</p>
                 </article>
                 <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
@@ -396,8 +396,31 @@
                     <p id="adminSkActive" class="mt-3 text-3xl font-bold text-emerald-700">-</p>
                 </article>
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Ditolak / Dicabut</p>
+                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">SK Ditolak / Dicabut</p>
                     <p id="adminSkInactive" class="mt-3 text-3xl font-bold text-slate-700">-</p>
+                </article>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Ormawa Aktif</p>
+                    <p id="adminStatOrmawaActive" class="mt-3 text-3xl font-bold text-indigo-700">-</p>
+                    <button type="button" data-jump-admin-tab="ormawa" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Kelola Data Ormawa &rarr;</button>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Pembina &amp; Dekan Aktif</p>
+                    <p id="adminStatStaffActive" class="mt-3 text-3xl font-bold text-slate-900">-</p>
+                    <button type="button" data-jump-admin-tab="staff" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Kelola Staf &amp; Pembina &rarr;</button>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Total Proposal</p>
+                    <p id="adminStatProposalTotal" class="mt-3 text-3xl font-bold text-slate-900">-</p>
+                    <button type="button" data-jump-admin-tab="proposals" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Pantau Proposal &rarr;</button>
+                </article>
+                <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
+                    <p class="text-xs font-semibold tracking-wide text-emerald-700 uppercase">Proposal Disetujui Dekan</p>
+                    <p id="adminStatProposalApproved" class="mt-3 text-3xl font-bold text-emerald-700">-</p>
+                    <button type="button" data-jump-admin-tab="proposals" data-jump-proposal-status="approved_dekan" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Lihat Proposal Disetujui &rarr;</button>
                 </article>
             </div>
         </section>
@@ -444,6 +467,10 @@
                 </div>
             </div>
         </section>
+
+        @include('admin.partials.ormawa-section')
+        @include('admin.partials.staff-section')
+        @include('admin.partials.proposals-section')
 
         <!-- 5. Area Pembina (Tahap 1): GET /api/pembina/proposals & POST /api/pembina/proposals/{id}/review -->
         <section id="section-pembina-proposals" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
@@ -1721,6 +1748,8 @@
             el.adminSkSection.classList.add('hidden');
             el.pembinaSection.classList.add('hidden');
             el.dekanSection.classList.add('hidden');
+            window.SipengkoAdminModules?.hideAll();
+            document.getElementById('section-status')?.classList.remove('hidden');
 
             if (user.user_type === 'mahasiswa') {
                 el.roleSubLabel.textContent = user.is_pengurus ? 'Pengurus Ormawa' : 'Akun Mahasiswa';
@@ -1771,16 +1800,15 @@
 
                 const tasks = [];
                 if (isAdmin) {
-                    el.adminSummarySection.classList.remove('hidden');
-                    el.adminSkSection.classList.remove('hidden');
                     tasks.push(loadAdminSkList());
+                    tasks.push(window.SipengkoAdminModules?.init(user));
                 }
                 if (isPembina) {
-                    el.pembinaSection.classList.remove('hidden');
+                    if (!isAdmin) el.pembinaSection.classList.remove('hidden');
                     tasks.push(loadPembinaProposals());
                 }
                 if (isDekan) {
-                    el.dekanSection.classList.remove('hidden');
+                    if (!isAdmin) el.dekanSection.classList.remove('hidden');
                     tasks.push(loadDekanProposals());
                 }
                 await Promise.all(tasks);
@@ -1821,4 +1849,5 @@
         });
     })();
 </script>
+@include('admin.partials.admin-scripts')
 @endpush
