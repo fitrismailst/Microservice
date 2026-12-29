@@ -53,6 +53,13 @@ class AdminProposalController extends Controller
             ], 404);
         }
 
+        if ($type === 'final' && $proposal->status !== 'approved_dekan') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Berkas disposisi final PDF belum tersedia karena proposal belum disetujui Dekan.',
+            ], 404);
+        }
+
         $path = $type === 'proposal' ? $proposal->file_proposal_path : $proposal->file_final_path;
 
         if (! $path || ! Storage::disk('public')->exists($path)) {
@@ -67,7 +74,9 @@ class AdminProposalController extends Controller
         $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
 
         if ($download) {
-            return Storage::disk('public')->download($path);
+            $filename = $type === 'final' ? "disposisi-final-{$proposal->id}.pdf" : "proposal-{$proposal->id}.pdf";
+
+            return Storage::disk('public')->download($path, $filename);
         }
 
         return Storage::disk('public')->response($path, basename($path), [
