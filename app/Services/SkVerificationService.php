@@ -32,12 +32,81 @@ class SkVerificationService
         return Ormawa::where('is_active', true)->orderBy('nama_ormawa')->get();
     }
 
+    public function validateProdiOrmawa(string $nim, int $ormawaId): ?string
+    {
+        $ormawa = Ormawa::find($ormawaId);
+        if (! $ormawa) {
+            return 'Ormawa tidak ditemukan.';
+        }
+
+        $prodiKey = $this->resolveProdiKey($nim);
+        if ($prodiKey === null) {
+            return null;
+        }
+
+        $singkatan = strtoupper(trim((string) $ormawa->singkatan));
+        $isBem = $singkatan === 'BEM' || str_starts_with($singkatan, 'BEM-');
+
+        $rules = [
+            'informatika' => ['label' => 'Teknik Informatika', 'hima' => 'HIMATIKA'],
+            'teknologi_informasi' => ['label' => 'Teknologi Informasi', 'hima' => 'HIMA-TI'],
+            'elektro' => ['label' => 'Teknik Elektro', 'hima' => 'HIMATRO'],
+        ];
+
+        $rule = $rules[$prodiKey];
+
+        if ($isBem || $singkatan === $rule['hima']) {
+            return null;
+        }
+
+        return "Mahasiswa Prodi {$rule['label']} hanya dapat memilih {$rule['hima']} atau BEM.";
+    }
+
+    private function resolveProdiKey(string $nim): ?string
+    {
+        $cleanNim = trim($nim);
+
+        if (preg_match('/^\d{8,12}$/', $cleanNim)) {
+            $kodeProdi = substr($cleanNim, 2, 3);
+            $byCode = [
+                '213' => 'elektro',
+                '214' => 'informatika',
+                '215' => 'teknologi_informasi',
+            ];
+
+            if (isset($byCode[$kodeProdi])) {
+                return $byCode[$kodeProdi];
+            }
+        }
+
+        try {
+            $ssoResponse = app(SsoService::class)->getMahasiswa($cleanNim);
+            $match = collect($ssoResponse['data']['data'] ?? [])->firstWhere('nim', $cleanNim);
+            $prodi = strtolower(trim((string) ($match['prodi'] ?? '')));
+
+            if (str_contains($prodi, 'teknologi informasi')) {
+                return 'teknologi_informasi';
+            }
+            if (str_contains($prodi, 'informatika')) {
+                return 'informatika';
+            }
+            if (str_contains($prodi, 'elektro')) {
+                return 'elektro';
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return null;
+    }
+
     public function submit(string $nim, array $data, UploadedFile $file): SkVerification
     {
         $path = $file->store('sk_pengurus', 'public');
 
         $sk = SkVerification::create([
             'nim' => $nim,
+            'nim_sekretaris' => trim((string) $data['nim_sekretaris']),
             'ormawa_id' => $data['ormawa_id'],
             'periode' => $data['periode'],
             'file_sk_path' => $path,

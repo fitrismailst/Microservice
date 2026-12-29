@@ -18,6 +18,7 @@ class Proposal extends Model
         'tanggal_pelaksanaan',
         'anggaran',
         'file_proposal_path',
+        'file_pembina_signed_path',
         'file_final_path',
         'status',
     ];

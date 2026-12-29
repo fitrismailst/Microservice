@@ -72,6 +72,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Pembina (Tahap 1)
     Route::middleware('staff:pembina')->prefix('pembina')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'indexPembina']);
+        Route::get('/proposals/history', [ProposalController::class, 'historyPembina']);
         Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'filePembina'])
             ->whereIn('type', ['proposal', 'final']);
         Route::post('/proposals/{proposal}/review', [ProposalController::class, 'reviewPembina']);
@@ -80,6 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Dekan (Tahap 2)
     Route::middleware('staff:dekan')->prefix('dekan')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'indexDekan']);
+        Route::get('/proposals/history', [ProposalController::class, 'historyDekan']);
         Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'fileDekan'])
             ->whereIn('type', ['proposal', 'final']);
         Route::post('/proposals/{proposal}/review', [ProposalController::class, 'reviewDekan']);

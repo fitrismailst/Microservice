@@ -14,8 +14,16 @@ class ReviewPembinaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'aksi'    => 'required|in:approved,revision,rejected',
-            'catatan' => 'nullable|string',
+            'aksi'                => 'required|in:approved,revision,rejected',
+            'catatan'             => 'nullable|string',
+            'file_pembina_signed' => 'required_if:aksi,approved|file|mimes:pdf|max:5120',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'file_pembina_signed.required_if' => 'Berkas PDF proposal bertanda tangan Pembina wajib diunggah saat menyetujui proposal.',
         ];
     }
 }

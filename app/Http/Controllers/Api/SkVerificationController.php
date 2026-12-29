@@ -43,9 +43,26 @@ class SkVerificationController extends Controller
             ], 422);
         }
 
+        $validated = $request->validated();
+
+        if (trim((string) $validated['nim_sekretaris']) === trim((string) $user->identifier)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'NIM Sekretaris tidak boleh sama dengan NIM pengaju.',
+            ], 422);
+        }
+
+        $prodiError = $this->skService->validateProdiOrmawa($user->identifier, (int) $validated['ormawa_id']);
+        if ($prodiError !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => $prodiError,
+            ], 422);
+        }
+
         $sk = $this->skService->submit(
             $user->identifier,
-            $request->validated(),
+            $validated,
             $request->file('file_sk')
         );
 

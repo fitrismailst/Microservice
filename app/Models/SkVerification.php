@@ -9,6 +9,7 @@ class SkVerification extends Model
 {
     protected $fillable = [
         'nim',
+        'nim_sekretaris',
         'ormawa_id',
         'file_sk_path',
         'periode',

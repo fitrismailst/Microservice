@@ -18,6 +18,9 @@ class ProposalService
         $proposal->file_proposal_url = $proposal->file_proposal_path
             ? '/storage/'.ltrim($proposal->file_proposal_path, '/')
             : null;
+        $proposal->file_pembina_signed_url = $proposal->file_pembina_signed_path
+            ? '/storage/'.ltrim($proposal->file_pembina_signed_path, '/')
+            : null;
         $proposal->file_final_url = $proposal->file_final_path
             ? '/storage/'.ltrim($proposal->file_final_path, '/')
             : null;
@@ -25,6 +28,8 @@ class ProposalService
         // Penanda ketersediaan berkas fisik agar frontend bisa menampilkan pesan yang jelas
         $proposal->file_proposal_available = (bool) $proposal->file_proposal_path
             && Storage::disk('public')->exists($proposal->file_proposal_path);
+        $proposal->file_pembina_signed_available = (bool) $proposal->file_pembina_signed_path
+            && Storage::disk('public')->exists($proposal->file_pembina_signed_path);
         $proposal->file_final_available = (bool) $proposal->file_final_path
             && Storage::disk('public')->exists($proposal->file_final_path);
     }
@@ -113,15 +118,22 @@ class ProposalService
         return $proposal;
     }
 
-    public function resubmit(Proposal $proposal, UploadedFile $file): Proposal
+    public function resubmit(Proposal $proposal, UploadedFile $file, array $data = []): Proposal
     {
         $path = $file->store('proposals', 'public');
-        $nextStatus = $proposal->status === 'revision_dekan' ? 'approved_pembina' : 'submitted';
+        $nextStatus = in_array($proposal->status, ['revision_dekan', 'revision_by_dekan'], true)
+            ? 'approved_pembina'
+            : 'submitted';
 
-        $proposal->update([
-            'file_proposal_path' => $path,
-            'status' => $nextStatus,
-        ]);
+        $updateData = array_merge(
+            collect($data)->only(['judul_kegiatan', 'deskripsi', 'tanggal_pelaksanaan', 'anggaran'])->toArray(),
+            [
+                'file_proposal_path' => $path,
+                'status' => $nextStatus,
+            ]
+        );
+
+        $proposal->update($updateData);
 
         $fresh = $proposal->fresh('approvalLogs.actor');
         $this->appendFileUrls($fresh);
@@ -139,7 +151,42 @@ class ProposalService
             ->each(fn (Proposal $p) => $this->appendFileUrls($p));
     }
 
-    public function reviewByPembina(Proposal $proposal, StaffRole $staff, array $data): Proposal
+    public function getHistoryForPembina(StaffRole $staff, ?string $status = null, ?int $ormawaId = null, ?string $search = null): Collection
+    {
+        $statusMap = [
+            'approved' => ['approved_pembina', 'approved_dekan'],
+            'revision' => ['revision_pembina', 'revision_dekan'],
+            'rejected' => ['rejected'],
+        ];
+        $defaultStatuses = ['approved_pembina', 'approved_dekan', 'revision_pembina', 'revision_dekan', 'rejected'];
+
+        $query = Proposal::with([
+            'ormawa',
+            'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
+            'approvalLogs.actor',
+        ])
+            ->whereHas('ormawa', fn ($q) => $q->where('pembina_id', $staff->id))
+            ->latest();
+
+        if ($status !== null && $status !== '') {
+            $query->whereIn('status', $statusMap[$status] ?? [$status]);
+        } else {
+            $query->whereIn('status', $defaultStatuses);
+        }
+
+        if ($ormawaId !== null) {
+            $query->where('ormawa_id', $ormawaId);
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $term = trim($search);
+            $query->where('judul_kegiatan', 'like', "%{$term}%");
+        }
+
+        return $query->get()->each(fn (Proposal $p) => $this->appendFileUrls($p));
+    }
+
+    public function reviewByPembina(Proposal $proposal, StaffRole $staff, array $data, ?UploadedFile $fileSigned = null): Proposal
     {
         $statusMap = [
             'approved' => 'approved_pembina',
@@ -147,7 +194,13 @@ class ProposalService
             'rejected' => 'rejected',
         ];
 
-        $proposal->update(['status' => $statusMap[$data['aksi']]]);
+        $updateData = ['status' => $statusMap[$data['aksi']]];
+
+        if ($data['aksi'] === 'approved' && $fileSigned) {
+            $updateData['file_pembina_signed_path'] = $fileSigned->store('pembina_signed', 'public');
+        }
+
+        $proposal->update($updateData);
 
         ApprovalLog::create([
             'proposal_id' => $proposal->id,
@@ -171,6 +224,41 @@ class ProposalService
             ->latest()
             ->get()
             ->each(fn (Proposal $p) => $this->appendFileUrls($p));
+    }
+
+    public function getHistoryForDekan(StaffRole $staff, ?string $status = null, ?int $ormawaId = null, ?string $search = null): Collection
+    {
+        $statusMap = [
+            'approved' => ['approved_dekan'],
+            'revision' => ['revision_dekan'],
+            'rejected' => ['rejected'],
+        ];
+        $defaultStatuses = ['approved_dekan', 'revision_dekan', 'rejected'];
+
+        $query = Proposal::with([
+            'ormawa',
+            'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
+            'approvalLogs.actor',
+        ])
+            ->whereHas('ormawa', fn ($q) => $q->where('id_fakultas', $staff->id_fakultas))
+            ->latest();
+
+        if ($status !== null && $status !== '') {
+            $query->whereIn('status', $statusMap[$status] ?? [$status]);
+        } else {
+            $query->whereIn('status', $defaultStatuses);
+        }
+
+        if ($ormawaId !== null) {
+            $query->where('ormawa_id', $ormawaId);
+        }
+
+        if ($search !== null && trim($search) !== '') {
+            $term = trim($search);
+            $query->where('judul_kegiatan', 'like', "%{$term}%");
+        }
+
+        return $query->get()->each(fn (Proposal $p) => $this->appendFileUrls($p));
     }
 
     public function reviewByDekan(Proposal $proposal, StaffRole $staff, array $data, ?UploadedFile $fileFinal = null): Proposal
