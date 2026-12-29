@@ -64,17 +64,23 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/proposals', [ProposalController::class, 'store']);
         Route::post('/proposals/{proposal}/resubmit', [ProposalController::class, 'resubmit']);
         Route::get('/proposals/{proposal}/download-final', [ProposalController::class, 'downloadFinal']);
+        Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'fileOrmawa'])
+            ->whereIn('type', ['proposal', 'final']);
     });
 
     // Pembina (Tahap 1)
     Route::middleware('staff:pembina')->prefix('pembina')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'indexPembina']);
+        Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'filePembina'])
+            ->whereIn('type', ['proposal', 'final']);
         Route::post('/proposals/{proposal}/review', [ProposalController::class, 'reviewPembina']);
     });
 
     // Dekan (Tahap 2)
     Route::middleware('staff:dekan')->prefix('dekan')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'indexDekan']);
+        Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'fileDekan'])
+            ->whereIn('type', ['proposal', 'final']);
         Route::post('/proposals/{proposal}/review', [ProposalController::class, 'reviewDekan']);
     });
 });

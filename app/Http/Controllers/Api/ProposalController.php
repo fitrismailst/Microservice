@@ -125,4 +125,43 @@ class ProposalController extends Controller
             'data'    => $updated,
         ]);
     }
+
+    public function fileOrmawa(Request $request, Proposal $proposal, string $type): StreamedResponse|JsonResponse
+    {
+        if ((int) $proposal->ormawa_id !== (int) $request->attributes->get('ormawa_id')) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
+
+        return $this->proposalService->streamProposalFile($proposal, $type, $download);
+    }
+
+    public function filePembina(Request $request, Proposal $proposal, string $type): StreamedResponse|JsonResponse
+    {
+        $staff = $request->attributes->get('staff_role');
+        $proposal->loadMissing('ormawa');
+
+        if (! $staff || ! $proposal->ormawa || (int) $proposal->ormawa->pembina_id !== (int) $staff->id) {
+            return response()->json(['message' => 'Akses ditolak. Proposal bukan dari Ormawa binaan Anda.'], 403);
+        }
+
+        $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
+
+        return $this->proposalService->streamProposalFile($proposal, $type, $download);
+    }
+
+    public function fileDekan(Request $request, Proposal $proposal, string $type): StreamedResponse|JsonResponse
+    {
+        $staff = $request->attributes->get('staff_role');
+        $proposal->loadMissing('ormawa');
+
+        if (! $staff || ! $proposal->ormawa || (int) $proposal->ormawa->id_fakultas !== (int) $staff->id_fakultas) {
+            return response()->json(['message' => 'Akses ditolak. Proposal bukan dari fakultas Anda.'], 403);
+        }
+
+        $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
+
+        return $this->proposalService->streamProposalFile($proposal, $type, $download);
+    }
 }

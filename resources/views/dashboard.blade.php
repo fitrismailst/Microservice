@@ -890,8 +890,8 @@
             el.ormawaProposalsContainer.innerHTML = `
                 <div class="space-y-4">
                     ${filtered.map((p) => {
-                        const proposalUrl = window.resolveStorageUrl(p.file_proposal_url, p.file_proposal_path);
-                        const finalUrl = window.resolveStorageUrl(p.file_final_url, p.file_final_path);
+                        const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
+                        const hasFinalFile = p.file_final_available !== false && Boolean(p.file_final_path || p.file_final_url);
                         const canResubmit = ['revision_pembina', 'revision_dekan'].includes(p.status);
                         const resubmitTargetLabel = p.status === 'revision_dekan' ? 'Dekan (Tahap 2)' : 'Pembina (Tahap 1)';
                         const isApproved = p.status === 'approved_dekan';
@@ -920,7 +920,7 @@
 
                         const finalButtons = isApproved ? `
                             <div class="mt-3 flex flex-wrap items-center gap-2">
-                                ${p.file_final_path ? `
+                                ${hasFinalFile ? `
                                     <button
                                         type="button"
                                         data-download-final="${escapeHtml(p.id)}"
@@ -929,11 +929,13 @@
                                     >
                                         Unduh Berkas Final BAUAK
                                     </button>
-                                ` : ''}
-                                ${finalUrl ? `
-                                    <a href="${escapeHtml(finalUrl)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                                    <button
+                                        type="button"
+                                        data-proposal-file-preview="/ormawa/proposals/${escapeHtml(p.id)}/file/final"
+                                        class="cursor-pointer rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
                                         Preview Berkas Final
-                                    </a>
+                                    </button>
                                 ` : ''}
                             </div>
                         ` : '';
@@ -953,8 +955,15 @@
 
                                 <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line">${escapeHtml(p.deskripsi || '-')}</p>
 
-                                <div class="mt-3 flex flex-wrap items-center gap-3 text-xs">
-                                    ${proposalUrl ? `<a href="${escapeHtml(proposalUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">Lihat Proposal PDF</a>` : ''}
+                                <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                                    ${hasProposalFile ? `
+                                        <button type="button" data-proposal-file-preview="/ormawa/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Preview PDF
+                                        </button>
+                                        <button type="button" data-proposal-file-download="/ormawa/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Unduh
+                                        </button>
+                                    ` : ''}
                                     <span class="text-slate-400">Pengaju: ${escapeHtml(p.nim_pengaju || '-')} &bull; Diajukan ${escapeHtml(window.formatDate(p.created_at))}</span>
                                 </div>
 
@@ -1139,7 +1148,7 @@
                     ${list.map((p) => {
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
-                        const pdfUrl = window.resolveStorageUrl(p.file_proposal_url, p.file_proposal_path);
+                        const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
 
                         return `
@@ -1159,11 +1168,14 @@
                                             &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
                                         </p>
                                         <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line sm:text-sm">${escapeHtml(p.deskripsi || '-')}</p>
-                                        ${pdfUrl ? `
-                                            <div class="mt-3">
-                                                <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                                    Preview Proposal PDF
-                                                </a>
+                                        ${hasProposalFile ? `
+                                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                                <button type="button" data-proposal-file-preview="/pembina/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                                    Preview PDF
+                                                </button>
+                                                <button type="button" data-proposal-file-download="/pembina/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                                    Unduh
+                                                </button>
                                             </div>
                                         ` : ''}
                                         ${renderApprovalLogs(p.approval_logs)}
@@ -1248,7 +1260,7 @@
                     ${list.map((p) => {
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
-                        const pdfUrl = window.resolveStorageUrl(p.file_proposal_url, p.file_proposal_path);
+                        const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
 
                         return `
@@ -1268,11 +1280,14 @@
                                             &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
                                         </p>
                                         <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line sm:text-sm">${escapeHtml(p.deskripsi || '-')}</p>
-                                        ${pdfUrl ? `
-                                            <div class="mt-3">
-                                                <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">
-                                                    Preview Proposal PDF
-                                                </a>
+                                        ${hasProposalFile ? `
+                                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                                <button type="button" data-proposal-file-preview="/dekan/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                                    Preview PDF
+                                                </button>
+                                                <button type="button" data-proposal-file-download="/dekan/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                                    Unduh
+                                                </button>
                                             </div>
                                         ` : ''}
                                         ${renderApprovalLogs(p.approval_logs)}
@@ -1507,6 +1522,45 @@
                 button.textContent = 'Kirim Revisi';
             }
         });
+
+        function bindProposalFileActions(container, messageEl, isSection = false) {
+            container?.addEventListener('click', async (event) => {
+                const previewBtn = event.target.closest('[data-proposal-file-preview]');
+                const downloadBtn = event.target.closest('[data-proposal-file-download]');
+                const button = previewBtn || downloadBtn;
+                if (!button) return;
+
+                messageEl?.classList.add('hidden');
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = previewBtn ? 'Membuka...' : 'Mengunduh...';
+
+                try {
+                    const result = previewBtn
+                        ? await window.previewAuthenticatedFile(previewBtn.dataset.proposalFilePreview)
+                        : await window.downloadAuthenticatedFile(
+                            downloadBtn.dataset.proposalFileDownload,
+                            downloadBtn.dataset.filename || 'proposal.pdf'
+                        );
+
+                    if (!result.ok) {
+                        const msg = result.message || 'Berkas PDF gagal dibuka.';
+                        if (isSection) {
+                            showSectionBanner(messageEl, msg, 'error');
+                        } else {
+                            showBanner(messageEl, msg, 'error');
+                        }
+                    }
+                } finally {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            });
+        }
+
+        bindProposalFileActions(el.ormawaProposalsContainer, el.ormawaProposalActionMsg, false);
+        bindProposalFileActions(el.pembinaProposalsList, el.pembinaMessage, true);
+        bindProposalFileActions(el.dekanProposalsList, el.dekanMessage, true);
 
         el.ormawaProposalsContainer?.addEventListener('click', async (event) => {
             const button = event.target.closest('[data-download-final]');

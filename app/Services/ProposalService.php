@@ -6,8 +6,10 @@ use App\Models\ApprovalLog;
 use App\Models\Proposal;
 use App\Models\StaffRole;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProposalService
 {
@@ -199,5 +201,44 @@ class ProposalService
         $this->appendFileUrls($loaded);
 
         return $loaded;
+    }
+
+    public function streamProposalFile(Proposal $proposal, string $type, bool $download = false): StreamedResponse|JsonResponse
+    {
+        if (! in_array($type, ['proposal', 'final'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tipe berkas tidak valid.',
+            ], 404);
+        }
+
+        if ($type === 'final' && $proposal->status !== 'approved_dekan') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Berkas disposisi final PDF belum tersedia karena proposal belum disetujui Dekan.',
+            ], 404);
+        }
+
+        $path = $type === 'proposal' ? $proposal->file_proposal_path : $proposal->file_final_path;
+
+        if (! $path || ! Storage::disk('public')->exists($path)) {
+            $label = $type === 'proposal' ? 'Berkas proposal PDF' : 'Berkas disposisi final PDF';
+
+            return response()->json([
+                'success' => false,
+                'message' => "{$label} belum tersedia.",
+            ], 404);
+        }
+
+        if ($download) {
+            $filename = $type === 'final' ? "disposisi-final-{$proposal->id}.pdf" : "proposal-{$proposal->id}.pdf";
+
+            return Storage::disk('public')->download($path, $filename);
+        }
+
+        return Storage::disk('public')->response($path, basename($path), [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
+        ]);
     }
 }
