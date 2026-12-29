@@ -768,10 +768,15 @@
                         const catatan = sk.catatan_admin
                             ? `<p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700"><span class="font-semibold text-slate-900">Catatan Admin:</span> ${escapeHtml(sk.catatan_admin)}</p>`
                             : '';
-                        const fileUrl = window.resolveStorageUrl(sk.file_sk_url, sk.file_sk_path);
-                        const fileLink = fileUrl
-                            ? `<a href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline">Lihat File PDF</a>`
-                            : '';
+                        const skFileAvailable = sk.file_sk_available !== false && Boolean(sk.file_sk_path || sk.file_sk_url);
+                        const fileLink = skFileAvailable
+                            ? `<div class="flex flex-wrap gap-1.5">
+                                    <button type="button" data-sk-preview="${escapeHtml(sk.id)}" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">Preview PDF</button>
+                                    <button type="button" data-sk-download="${escapeHtml(sk.id)}" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">Unduh</button>
+                               </div>`
+                            : (sk.file_sk_path
+                                ? `<p class="text-[11px] font-medium text-amber-800">File PDF tidak ditemukan di server.</p>`
+                                : '');
 
                         return `
                             <div class="p-4">
@@ -1606,6 +1611,41 @@
         // Admin
         el.adminSkSearch?.addEventListener('input', renderAdminSkList);
         el.adminSkStatusFilter?.addEventListener('change', loadAdminSkList);
+
+        function bindMahasiswaSkFileActions(container) {
+            container?.addEventListener('click', async (event) => {
+                const previewBtn = event.target.closest('[data-sk-preview]');
+                const downloadBtn = event.target.closest('[data-sk-download]');
+                const button = previewBtn || downloadBtn;
+                if (!button) return;
+
+                const skId = encodeURIComponent(previewBtn ? previewBtn.dataset.skPreview : downloadBtn.dataset.skDownload);
+                const originalText = button.textContent;
+                button.disabled = true;
+                button.textContent = previewBtn ? 'Membuka...' : 'Mengunduh...';
+
+                try {
+                    const result = previewBtn
+                        ? await window.previewAuthenticatedFile(`/sk/${skId}/file`)
+                        : await window.downloadAuthenticatedFile(`/sk/${skId}/file?download=1`, `sk-pengurus-${skId}.pdf`);
+
+                    if (!result.ok) {
+                        const msg = result.message || 'Berkas SK gagal dibuka.';
+                        if (container === el.skHistoryContainer && el.skErrorBox) {
+                            showBanner(el.skErrorBox, msg, 'error');
+                        } else {
+                            window.showToast?.(msg, 'error');
+                        }
+                    }
+                } finally {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            });
+        }
+
+        bindMahasiswaSkFileActions(el.skHistoryContainer);
+        bindMahasiswaSkFileActions(el.pengurusSkContainer);
 
         // Preview / unduh PDF SK lewat endpoint API terautentikasi (GET /api/admin/sk/{id}/file)
         el.adminSkList?.addEventListener('click', async (event) => {

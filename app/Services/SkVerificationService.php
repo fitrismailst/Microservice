@@ -6,8 +6,10 @@ use App\Models\Ormawa;
 use App\Models\SkVerification;
 use App\Models\StaffRole;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SkVerificationService
 {
@@ -89,5 +91,32 @@ class SkVerificationService
         $this->appendFileUrl($fresh);
 
         return $fresh;
+    }
+
+    public function streamSkFile(SkVerification $sk, bool $download = false, bool $isAdmin = true): StreamedResponse|JsonResponse
+    {
+        $path = $sk->file_sk_path;
+
+        if (! $path || ! Storage::disk('public')->exists($path)) {
+            $hint = $isAdmin
+                ? 'minta mahasiswa mengunggah ulang SK (tolak pengajuan ini dengan catatan).'
+                : 'silakan ajukan ulang SK.';
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Berkas SK (PDF) tidak ditemukan di server. File fisik mungkin belum tersalin atau telah terhapus; '.$hint,
+            ], 404);
+        }
+
+        $filename = basename($path);
+
+        if ($download) {
+            return Storage::disk('public')->download($path, $filename);
+        }
+
+        return Storage::disk('public')->response($path, $filename, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
+        ]);
     }
 }

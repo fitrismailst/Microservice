@@ -90,26 +90,30 @@ class SkVerificationController extends Controller
      */
     public function file(Request $request, SkVerification $sk): StreamedResponse|JsonResponse
     {
-        $path = $sk->file_sk_path;
+        $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
 
-        if (! $path || ! Storage::disk('public')->exists($path)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Berkas SK (PDF) tidak ditemukan di server. File fisik mungkin belum tersalin atau telah terhapus; '
-                    .'minta mahasiswa mengunggah ulang SK (tolak pengajuan ini dengan catatan).',
-            ], 404);
+        return $this->skService->streamSkFile($sk, $download, true);
+    }
+
+    /**
+     * Mahasiswa: Preview / unduh dokumen SK Pengurus (PDF) miliknya sendiri.
+     * Tambahkan ?download=1 untuk memaksa unduhan.
+     */
+    public function fileMahasiswa(Request $request, SkVerification $sk): StreamedResponse|JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user || $user->user_type !== 'mahasiswa') {
+            return response()->json(['message' => 'Hanya mahasiswa yang dapat mengakses berkas SK ini.'], 403);
         }
 
-        $filename = basename($path);
-
-        if (filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN)) {
-            return Storage::disk('public')->download($path, $filename);
+        if (trim((string) $sk->nim) !== trim((string) $user->identifier)) {
+            return response()->json(['message' => 'Akses ditolak. Berkas SK ini bukan milik Anda.'], 403);
         }
 
-        return Storage::disk('public')->response($path, $filename, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$filename.'"',
-        ]);
+        $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
+
+        return $this->skService->streamSkFile($sk, $download, false);
     }
 
     public function verify(VerifySkRequest $request, SkVerification $sk): JsonResponse

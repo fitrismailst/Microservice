@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Mahasiswa: Ajukan & Cek SK
     Route::post('/sk/submit', [SkVerificationController::class, 'submit']);
     Route::get('/sk/my-status', [SkVerificationController::class, 'myStatus']);
+    Route::get('/sk/{sk}/file', [SkVerificationController::class, 'fileMahasiswa']);
 
     // Admin Kemahasiswaan
     Route::middleware('staff:admin')->prefix('admin')->group(function () {
