@@ -977,7 +977,7 @@
 
             container.innerHTML = `
                 <div class="divide-y divide-slate-100 rounded-xl border border-slate-200">
-                    ${list.map((sk) => {
+                    ${list.map((sk, idx) => {
                         const namaOrmawa = sk.ormawa?.nama_ormawa || `Ormawa #${sk.ormawa_id}`;
                         const singkatan = sk.ormawa?.singkatan ? ` (${sk.ormawa.singkatan})` : '';
                         const catatan = sk.catatan_admin
@@ -996,9 +996,12 @@
                         return `
                             <div class="p-4">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <p class="text-sm font-semibold text-slate-900">${escapeHtml(namaOrmawa + singkatan)}</p>
-                                        <p class="mt-0.5 text-xs text-slate-500">Periode ${escapeHtml(sk.periode)} &bull; Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
+                                        <div>
+                                            <p class="text-sm font-semibold text-slate-900">${escapeHtml(namaOrmawa + singkatan)}</p>
+                                            <p class="mt-0.5 text-xs text-slate-500">Periode ${escapeHtml(sk.periode)} &bull; Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
+                                        </div>
                                     </div>
                                     ${skStatusBadgeHtml(sk.status)}
                                 </div>
@@ -1165,7 +1168,7 @@
 
             el.ormawaProposalsContainer.innerHTML = `
                 <div class="space-y-4">
-                    ${filtered.map((p) => {
+                    ${filtered.map((p, idx) => {
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
                         const hasFinalFile = p.file_final_available !== false && Boolean(p.file_final_path || p.file_final_url);
                         const canResubmit = isRevisionPembinaStatus(p.status) || isRevisionDekanStatus(p.status);
@@ -1219,12 +1222,15 @@
                         return `
                             <article class="rounded-xl border border-slate-200 p-4">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <h4 class="text-sm font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h4>
-                                        <p class="mt-0.5 text-xs text-slate-500">
-                                            Pelaksanaan ${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))} &bull;
-                                            Anggaran <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
-                                        </p>
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
+                                        <div>
+                                            <h4 class="text-sm font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h4>
+                                            <p class="mt-0.5 text-xs text-slate-500">
+                                                Pelaksanaan ${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))} &bull;
+                                                Anggaran <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                            </p>
+                                        </div>
                                     </div>
                                     ${proposalStatusBadgeHtml(p.status)}
                                 </div>
@@ -1444,7 +1450,7 @@
 
             el.pembinaProposalsList.innerHTML = `
                 <div class="space-y-4">
-                    ${list.map((p) => {
+                    ${list.map((p, idx) => {
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
@@ -1455,6 +1461,7 @@
                                 <div class="grid gap-5 lg:grid-cols-12">
                                     <div class="lg:col-span-7">
                                         <div class="flex flex-wrap items-center gap-2">
+                                            <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
                                             <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
                                                 ${escapeHtml(ormawaName + ormawaTag)}
                                             </span>
@@ -1570,7 +1577,7 @@
 
             listEl.innerHTML = `
                 <div class="space-y-4">
-                    ${filtered.map((p) => {
+                    ${filtered.map((p, idx) => {
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
@@ -1581,9 +1588,12 @@
                             <article class="rounded-xl border border-slate-200 p-4">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <div>
-                                        <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
-                                            ${escapeHtml(ormawaName + ormawaTag)}
-                                        </span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
+                                            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+                                                ${escapeHtml(ormawaName + ormawaTag)}
+                                            </span>
+                                        </div>
                                         <h3 class="mt-2 text-sm font-bold text-slate-900 sm:text-base">${escapeHtml(p.judul_kegiatan)}</h3>
                                         <p class="mt-1 text-xs text-slate-500">
                                             Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
@@ -1706,7 +1716,7 @@
 
             el.dekanProposalsList.innerHTML = `
                 <div class="space-y-4">
-                    ${list.map((p) => {
+                    ${list.map((p, idx) => {
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
@@ -1717,6 +1727,7 @@
                                 <div class="grid gap-5 lg:grid-cols-12">
                                     <div class="lg:col-span-7">
                                         <div class="flex flex-wrap items-center gap-2">
+                                            <span class="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-slate-100 px-1.5 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
                                             <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
                                                 ${escapeHtml(ormawaName + ormawaTag)}
                                             </span>

@@ -32,8 +32,10 @@
         #section-admin-proposals #adminProposalsList td {
             vertical-align: middle;
         }
-        #section-admin-proposals #adminProposalsList th:nth-child(4),
-        #section-admin-proposals #adminProposalsList td:nth-child(4),
+        #section-admin-proposals #adminProposalsList th:nth-child(1),
+        #section-admin-proposals #adminProposalsList td:nth-child(1),
+        #section-admin-proposals #adminProposalsList th:nth-child(5),
+        #section-admin-proposals #adminProposalsList td:nth-child(5),
         #section-admin-proposals #adminProposalsList th:last-child,
         #section-admin-proposals #adminProposalsList td:last-child {
             white-space: nowrap;

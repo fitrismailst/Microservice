@@ -324,9 +324,11 @@
         }
 
         dom.ormawaList.innerHTML = `
-            <table class="w-full min-w-[780px] text-left text-sm">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full min-w-[840px] border-collapse text-left text-sm">
                 <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                        <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
                         <th class="px-4 py-3">Ormawa</th>
                         <th class="px-4 py-3">Pembina</th>
                         <th class="px-4 py-3">Aktivitas</th>
@@ -334,8 +336,8 @@
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    ${filtered.map((o) => {
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    ${filtered.map((o, idx) => {
                         const pembinaText = o.pembina
                             ? `<p class="font-medium text-slate-800">${escapeHtml(o.pembina.nama_cache || o.pembina.id_penduduk)}</p><p class="font-mono text-[11px] text-slate-400">${escapeHtml(o.pembina.id_penduduk)}</p>`
                             : '<span class="text-xs text-slate-400">Belum ditetapkan</span>';
@@ -346,6 +348,7 @@
 
                         return `
                             <tr class="align-middle hover:bg-slate-50/70">
+                                <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
                                 <td class="px-4 py-3.5">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <p class="font-semibold text-slate-900">${escapeHtml(o.nama_ormawa)}</p>
@@ -370,6 +373,7 @@
                     }).join('')}
                 </tbody>
             </table>
+            </div>
         `;
     }
 
@@ -501,9 +505,11 @@
         }
 
         dom.staffList.innerHTML = `
-            <table class="w-full min-w-[820px] text-left text-sm">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full min-w-[880px] border-collapse text-left text-sm">
                 <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                        <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
                         <th class="px-4 py-3">ID Staff</th>
                         <th class="px-4 py-3">Nama (SSO)</th>
                         <th class="px-4 py-3">Role</th>
@@ -512,8 +518,8 @@
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    ${filtered.map((s) => {
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    ${filtered.map((s, idx) => {
                         let binaanHtml = '<span class="text-xs text-slate-400">—</span>';
                         if (s.role === 'pembina') {
                             const ormawas = Array.isArray(s.ormawas) ? s.ormawas : [];
@@ -530,6 +536,7 @@
 
                         return `
                             <tr class="align-middle hover:bg-slate-50/70">
+                                <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
                                 <td class="px-4 py-3.5 font-mono text-xs font-semibold text-slate-800">${escapeHtml(s.id_penduduk)}</td>
                                 <td class="px-4 py-3.5 font-medium text-slate-900">${escapeHtml(s.nama_cache || '-')}</td>
                                 <td class="px-4 py-3.5">${roleBadge(s.role)}</td>
@@ -546,6 +553,7 @@
                     }).join('')}
                 </tbody>
             </table>
+            </div>
         `;
     }
 
@@ -621,9 +629,11 @@
         }
 
         dom.localList.innerHTML = `
-            <table class="w-full min-w-[740px] text-left text-sm">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full min-w-[800px] border-collapse text-left text-sm">
                 <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                        <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
                         <th class="px-4 py-3">Nama</th>
                         <th class="px-4 py-3">Username</th>
                         <th class="px-4 py-3">Email</th>
@@ -631,8 +641,8 @@
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    ${filtered.map((a) => {
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    ${filtered.map((a, idx) => {
                         const isSelf = state.currentUser?.id_penduduk === a.username;
                         const selfTag = isSelf ? '<span class="ml-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">Akun Anda</span>' : '';
                         const toggleBtn = a.is_active
@@ -641,6 +651,7 @@
 
                         return `
                             <tr class="align-middle hover:bg-slate-50/70">
+                                <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
                                 <td class="px-4 py-3.5 font-medium text-slate-900">${escapeHtml(a.name)}${selfTag}</td>
                                 <td class="px-4 py-3.5 font-mono text-xs font-semibold text-slate-700">${escapeHtml(a.username)}</td>
                                 <td class="px-4 py-3.5 text-xs text-slate-600">${escapeHtml(a.email)}</td>
@@ -657,6 +668,7 @@
                     }).join('')}
                 </tbody>
             </table>
+            </div>
         `;
     }
 
@@ -739,9 +751,11 @@
         }
 
         dom.proposalsList.innerHTML = `
-            <table class="w-full min-w-[820px] text-left text-sm">
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full min-w-[880px] border-collapse text-left text-sm">
                 <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+                    <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                        <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
                         <th class="px-4 py-3">Kegiatan</th>
                         <th class="px-4 py-3">Ormawa</th>
                         <th class="px-4 py-3">Pelaksanaan &amp; Anggaran</th>
@@ -749,14 +763,15 @@
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    ${filtered.map((p) => {
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    ${filtered.map((p, idx) => {
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaSingkatan = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
 
                         return `
                             <tr class="align-middle hover:bg-slate-50/70">
+                                <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
                                 <td class="px-4 py-3.5">
                                     <p class="font-semibold text-slate-900">${escapeHtml(p.judul_kegiatan)}</p>
                                     <p class="mt-0.5 text-xs text-slate-500">
@@ -786,6 +801,7 @@
                     }).join('')}
                 </tbody>
             </table>
+            </div>
         `;
     }
 
