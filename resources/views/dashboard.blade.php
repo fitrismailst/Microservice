@@ -107,6 +107,7 @@
                             >
                                 <option value="">Memuat daftar Ormawa...</option>
                             </select>
+                            <p id="ormawaFilterHint" class="mt-1 hidden text-[11px] text-indigo-700"></p>
                         </div>
 
                         <div>
@@ -120,6 +121,20 @@
                                 placeholder="Contoh: 2025/2026"
                                 class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15 disabled:bg-slate-100 disabled:text-slate-500"
                             >
+                        </div>
+
+                        <div>
+                            <label for="nim_sekretaris" class="block text-sm font-medium text-slate-700">NIM Sekretaris</label>
+                            <input
+                                type="text"
+                                id="nim_sekretaris"
+                                name="nim_sekretaris"
+                                maxlength="30"
+                                required
+                                placeholder="Contoh: 2321500008"
+                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15 disabled:bg-slate-100 disabled:text-slate-500"
+                            >
+                            <p class="mt-1 text-[11px] text-slate-500">Masukkan NIM Sekretaris Ormawa yang tercantum pada dokumen SK.</p>
                         </div>
 
                         <div>
@@ -472,6 +487,39 @@
         @include('admin.partials.staff-section')
         @include('admin.partials.proposals-section')
 
+        <!-- 4E. Ringkasan Informasi Akun khusus Staf (Pembina / Dekan) agar berbeda dengan halaman Review Proposal -->
+        <section id="section-staff-account-overview" class="hidden space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <article id="staffOverviewPembinaCard" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Pembina Ormawa (Tahap 1)</p>
+                            <p class="mt-2 text-2xl font-bold text-slate-900"><span id="staffOverviewPembinaQueue">0</span> <span class="text-sm font-medium text-slate-500">antrian</span></p>
+                            <p class="mt-1 text-xs text-slate-500">Total riwayat review: <strong id="staffOverviewPembinaHistory" class="text-slate-700">0</strong> proposal</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button type="button" data-jump-staff-tab="pembina-review" class="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800">Buka Review Proposal</button>
+                        <button type="button" data-jump-staff-tab="pembina-history" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Lihat Riwayat</button>
+                    </div>
+                </article>
+
+                <article id="staffOverviewDekanCard" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-semibold tracking-wide text-indigo-700 uppercase">Dekan Fakultas (Tahap 2)</p>
+                            <p class="mt-2 text-2xl font-bold text-slate-900"><span id="staffOverviewDekanQueue">0</span> <span class="text-sm font-medium text-slate-500">antrian</span></p>
+                            <p class="mt-1 text-xs text-slate-500">Total riwayat review: <strong id="staffOverviewDekanHistory" class="text-slate-700">0</strong> proposal</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button type="button" data-jump-staff-tab="dekan-review" class="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800">Buka Review Proposal</button>
+                        <button type="button" data-jump-staff-tab="dekan-history" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Lihat Riwayat</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
         <!-- 5. Area Pembina (Tahap 1): GET /api/pembina/proposals & POST /api/pembina/proposals/{id}/review -->
         <section id="section-pembina-proposals" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
             <div class="flex flex-col justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
@@ -480,15 +528,21 @@
                         <h2 class="text-base font-bold text-slate-900">Review Proposal Pembina (Tahap 1)</h2>
                         <span id="pembinaQueueBadge" class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">0 menunggu</span>
                     </div>
-                    <p class="mt-1 text-xs text-slate-500">Tinjau proposal dari Ormawa binaan Anda. Proposal yang disetujui otomatis diteruskan ke Dekan.</p>
+                    <p class="mt-1 text-xs text-slate-500">Tinjau proposal dari Ormawa binaan Anda. Saat menyetujui, unggah proposal PDF yang telah ditandatangani Pembina untuk diteruskan ke Dekan.</p>
                 </div>
-                <button
-                    type="button"
-                    id="btnRefreshPembina"
-                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    Muat Ulang
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                        <button type="button" data-jump-staff-tab="pembina-review" class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80">Antrian</button>
+                        <button type="button" data-jump-staff-tab="pembina-history" class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">Riwayat</button>
+                    </div>
+                    <button
+                        type="button"
+                        id="btnRefreshPembina"
+                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Muat Ulang
+                    </button>
+                </div>
             </div>
             <div class="px-5 py-4 sm:px-6">
                 <p id="pembinaMessage" role="status" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></p>
@@ -508,6 +562,57 @@
             </div>
         </section>
 
+        <!-- 5B. Riwayat Proposal Pembina -->
+        <section id="section-pembina-history" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+            <div class="flex flex-col justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-900">Riwayat Review Pembina</h2>
+                        <span id="pembinaHistoryCountBadge" class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">0 riwayat</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Daftar proposal yang telah disetujui, diminta revisi, atau ditolak oleh Pembina.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                        <button type="button" data-jump-staff-tab="pembina-review" class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">Antrian</button>
+                        <button type="button" data-jump-staff-tab="pembina-history" class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80">Riwayat</button>
+                    </div>
+                    <button
+                        type="button"
+                        id="btnRefreshPembinaHistory"
+                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Muat Ulang
+                    </button>
+                </div>
+            </div>
+            <div class="px-5 py-4 sm:px-6">
+                <div class="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto]">
+                    <label class="sr-only" for="pembinaHistorySearch">Cari riwayat pembina</label>
+                    <input
+                        id="pembinaHistorySearch"
+                        type="search"
+                        placeholder="Cari judul kegiatan, Ormawa, atau NIM pengaju..."
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
+                    >
+                    <label class="sr-only" for="pembinaHistoryFilter">Filter status riwayat pembina</label>
+                    <select
+                        id="pembinaHistoryFilter"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
+                    >
+                        <option value="">Semua status</option>
+                        <option value="approved">Disetujui</option>
+                        <option value="revision">Revisi</option>
+                        <option value="rejected">Ditolak</option>
+                    </select>
+                    <p id="pembinaHistoryResultCount" class="self-center text-xs text-slate-500"></p>
+                </div>
+                <div id="pembinaHistoryList">
+                    <p class="py-8 text-center text-sm text-slate-500">Memuat riwayat proposal...</p>
+                </div>
+            </div>
+        </section>
+
         <!-- 6. Area Dekan (Tahap 2): GET /api/dekan/proposals & POST /api/dekan/proposals/{id}/review -->
         <section id="section-dekan-proposals" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
             <div class="flex flex-col justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
@@ -518,13 +623,19 @@
                     </div>
                     <p class="mt-1 text-xs text-slate-500">Tinjau proposal yang telah disetujui Pembina. Jika disetujui, wajib mengunggah berkas disposisi final (PDF) untuk BAUAK.</p>
                 </div>
-                <button
-                    type="button"
-                    id="btnRefreshDekan"
-                    class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    Muat Ulang
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                        <button type="button" data-jump-staff-tab="dekan-review" class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80">Antrian</button>
+                        <button type="button" data-jump-staff-tab="dekan-history" class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">Riwayat</button>
+                    </div>
+                    <button
+                        type="button"
+                        id="btnRefreshDekan"
+                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Muat Ulang
+                    </button>
+                </div>
             </div>
             <div class="px-5 py-4 sm:px-6">
                 <p id="dekanMessage" role="status" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></p>
@@ -540,6 +651,57 @@
                 </div>
                 <div id="dekanProposalsList">
                     <p class="py-8 text-center text-sm text-slate-500">Memuat antrian proposal...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6B. Riwayat Proposal Dekan -->
+        <section id="section-dekan-history" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+            <div class="flex flex-col justify-between gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-900">Riwayat Review Dekan</h2>
+                        <span id="dekanHistoryCountBadge" class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">0 riwayat</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Daftar proposal yang telah disetujui, diminta revisi, atau ditolak oleh Dekan.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                        <button type="button" data-jump-staff-tab="dekan-review" class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">Antrian</button>
+                        <button type="button" data-jump-staff-tab="dekan-history" class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80">Riwayat</button>
+                    </div>
+                    <button
+                        type="button"
+                        id="btnRefreshDekanHistory"
+                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Muat Ulang
+                    </button>
+                </div>
+            </div>
+            <div class="px-5 py-4 sm:px-6">
+                <div class="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto]">
+                    <label class="sr-only" for="dekanHistorySearch">Cari riwayat dekan</label>
+                    <input
+                        id="dekanHistorySearch"
+                        type="search"
+                        placeholder="Cari judul kegiatan, Ormawa, atau NIM pengaju..."
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
+                    >
+                    <label class="sr-only" for="dekanHistoryFilter">Filter status riwayat dekan</label>
+                    <select
+                        id="dekanHistoryFilter"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
+                    >
+                        <option value="">Semua status</option>
+                        <option value="approved">Disetujui</option>
+                        <option value="revision">Revisi</option>
+                        <option value="rejected">Ditolak</option>
+                    </select>
+                    <p id="dekanHistoryResultCount" class="self-center text-xs text-slate-500"></p>
+                </div>
+                <div id="dekanHistoryList">
+                    <p class="py-8 text-center text-sm text-slate-500">Memuat riwayat proposal...</p>
                 </div>
             </div>
         </section>
@@ -573,7 +735,9 @@
             skErrorBox: document.getElementById('skErrorBox'),
             formSk: document.getElementById('formSkSubmit'),
             ormawaSelect: document.getElementById('ormawa_id'),
+            ormawaFilterHint: document.getElementById('ormawaFilterHint'),
             periodeInput: document.getElementById('periode'),
+            nimSekretarisInput: document.getElementById('nim_sekretaris'),
             fileInput: document.getElementById('file_sk'),
             pdfDropzone: document.getElementById('pdfDropzone'),
             pdfFileName: document.getElementById('pdfFileName'),
@@ -621,6 +785,15 @@
             adminSkStatusFilter: document.getElementById('adminSkStatusFilter'),
             adminSkResultCount: document.getElementById('adminSkResultCount'),
 
+            // Staf Overview (Informasi Akun)
+            staffOverviewSection: document.getElementById('section-staff-account-overview'),
+            staffOverviewPembinaCard: document.getElementById('staffOverviewPembinaCard'),
+            staffOverviewPembinaQueue: document.getElementById('staffOverviewPembinaQueue'),
+            staffOverviewPembinaHistory: document.getElementById('staffOverviewPembinaHistory'),
+            staffOverviewDekanCard: document.getElementById('staffOverviewDekanCard'),
+            staffOverviewDekanQueue: document.getElementById('staffOverviewDekanQueue'),
+            staffOverviewDekanHistory: document.getElementById('staffOverviewDekanHistory'),
+
             // Pembina
             pembinaSection: document.getElementById('section-pembina-proposals'),
             pembinaQueueBadge: document.getElementById('pembinaQueueBadge'),
@@ -629,6 +802,13 @@
             pembinaResultCount: document.getElementById('pembinaResultCount'),
             pembinaProposalsList: document.getElementById('pembinaProposalsList'),
             btnRefreshPembina: document.getElementById('btnRefreshPembina'),
+            pembinaHistorySection: document.getElementById('section-pembina-history'),
+            pembinaHistoryCountBadge: document.getElementById('pembinaHistoryCountBadge'),
+            pembinaHistorySearch: document.getElementById('pembinaHistorySearch'),
+            pembinaHistoryFilter: document.getElementById('pembinaHistoryFilter'),
+            pembinaHistoryResultCount: document.getElementById('pembinaHistoryResultCount'),
+            pembinaHistoryList: document.getElementById('pembinaHistoryList'),
+            btnRefreshPembinaHistory: document.getElementById('btnRefreshPembinaHistory'),
 
             // Dekan
             dekanSection: document.getElementById('section-dekan-proposals'),
@@ -638,13 +818,23 @@
             dekanResultCount: document.getElementById('dekanResultCount'),
             dekanProposalsList: document.getElementById('dekanProposalsList'),
             btnRefreshDekan: document.getElementById('btnRefreshDekan'),
+            dekanHistorySection: document.getElementById('section-dekan-history'),
+            dekanHistoryCountBadge: document.getElementById('dekanHistoryCountBadge'),
+            dekanHistorySearch: document.getElementById('dekanHistorySearch'),
+            dekanHistoryFilter: document.getElementById('dekanHistoryFilter'),
+            dekanHistoryResultCount: document.getElementById('dekanHistoryResultCount'),
+            dekanHistoryList: document.getElementById('dekanHistoryList'),
+            btnRefreshDekanHistory: document.getElementById('btnRefreshDekanHistory'),
         };
 
+        let currentDashboardUser = null;
         let adminSkRecords = [];
         let allAdminSkRecords = [];
         let ormawaProposals = [];
         let pembinaProposals = [];
+        let pembinaHistory = [];
         let dekanProposals = [];
+        let dekanHistory = [];
 
         function extractApiError(data, fallback = 'Terjadi kesalahan.') {
             const errors = data?.errors ? Object.values(data.errors).flat() : [];
@@ -697,13 +887,38 @@
                 draft: { text: 'Draft', cls: 'bg-slate-100 text-slate-700 ring-slate-300' },
                 submitted: { text: 'Menunggu Pembina', cls: 'bg-amber-50 text-amber-700 ring-amber-600/20' },
                 revision_pembina: { text: 'Revisi Pembina', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
+                revision_by_pembina: { text: 'Revisi Pembina', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
                 approved_pembina: { text: 'Menunggu Dekan', cls: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20' },
+                approved_by_pembina: { text: 'Menunggu Dekan', cls: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20' },
                 revision_dekan: { text: 'Revisi Dekan', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
+                revision_by_dekan: { text: 'Revisi Dekan', cls: 'bg-rose-50 text-rose-700 ring-rose-600/20' },
                 approved_dekan: { text: 'Disetujui Dekan', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' },
+                approved_by_dekan: { text: 'Disetujui Dekan', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' },
+                approved: { text: 'Disetujui', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' },
                 rejected: { text: 'Ditolak', cls: 'bg-rose-50 text-rose-800 ring-rose-700/20' },
             };
             const item = map[status] || { text: status, cls: 'bg-slate-100 text-slate-700 ring-slate-300' };
             return `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${item.cls}">${escapeHtml(item.text)}</span>`;
+        }
+
+        function isRevisionPembinaStatus(status) {
+            return ['revision_pembina', 'revision_by_pembina'].includes(status);
+        }
+
+        function isRevisionDekanStatus(status) {
+            return ['revision_dekan', 'revision_by_dekan'].includes(status);
+        }
+
+        function isApprovedDekanStatus(status) {
+            return ['approved_dekan', 'approved_by_dekan', 'approved'].includes(status);
+        }
+
+        function classifyHistoryStatus(status) {
+            const s = String(status || '').toLowerCase();
+            if (s.includes('approved')) return 'approved';
+            if (s.includes('revision')) return 'revision';
+            if (s.includes('rejected')) return 'rejected';
+            return 'other';
         }
 
         function approvalActionBadgeHtml(aksi) {
@@ -799,19 +1014,66 @@
         function setSkFormDisabled(disabled) {
             el.ormawaSelect.disabled = disabled;
             el.periodeInput.disabled = disabled;
+            if (el.nimSekretarisInput) el.nimSekretarisInput.disabled = disabled;
             el.fileInput.disabled = disabled;
             el.btnSubmitSk.disabled = disabled;
             el.pdfDropzone.classList.toggle('opacity-60', disabled);
             el.pdfDropzone.classList.toggle('pointer-events-none', disabled);
         }
 
-        async function loadOrmawas() {
+        function filterOrmawasByProdi(list, prodi) {
+            const normalizedProdi = String(prodi || '').toLowerCase().trim();
+            if (!normalizedProdi) return list;
+
+            const isBem = (o) => {
+                const s = String(o.singkatan || '').toUpperCase();
+                const n = String(o.nama_ormawa || '').toLowerCase();
+                return s.includes('BEM') || n.includes('badan eksekutif mahasiswa');
+            };
+
+            let matched = [];
+            if (normalizedProdi.includes('teknik informatika') || (normalizedProdi.includes('informatika') && !normalizedProdi.includes('teknologi informasi'))) {
+                matched = list.filter((o) => {
+                    const s = String(o.singkatan || '').toUpperCase();
+                    const n = String(o.nama_ormawa || '').toLowerCase();
+                    return isBem(o) || s.includes('HIMATIKA') || n.includes('teknik informatika');
+                });
+            } else if (normalizedProdi.includes('teknologi informasi')) {
+                matched = list.filter((o) => {
+                    const s = String(o.singkatan || '').toUpperCase();
+                    const n = String(o.nama_ormawa || '').toLowerCase();
+                    return isBem(o) || /HIMA[- ]?TI\b/.test(s) || n.includes('teknologi informasi');
+                });
+            } else if (normalizedProdi.includes('teknik elektro') || normalizedProdi.includes('elektro')) {
+                matched = list.filter((o) => {
+                    const s = String(o.singkatan || '').toUpperCase();
+                    const n = String(o.nama_ormawa || '').toLowerCase();
+                    return isBem(o) || s.includes('HIMATRO') || n.includes('teknik elektro');
+                });
+            }
+
+            return matched.length > 0 ? matched : list;
+        }
+
+        async function loadOrmawas(user = null) {
             const res = await apiRequest('/ormawas');
             if (!res.ok) {
                 el.ormawaSelect.innerHTML = '<option value="">Gagal memuat daftar Ormawa</option>';
                 return;
             }
-            const list = res.data?.data || [];
+            const rawList = res.data?.data || [];
+            const prodi = user ? window.getProdiFromNim?.(user.nim, user.prodi) : null;
+            const list = filterOrmawasByProdi(rawList, prodi);
+
+            if (el.ormawaFilterHint) {
+                if (prodi && list.length < rawList.length) {
+                    el.ormawaFilterHint.textContent = `Opsi Ormawa difilter sesuai Prodi Anda (${prodi}).`;
+                    el.ormawaFilterHint.classList.remove('hidden');
+                } else {
+                    el.ormawaFilterHint.classList.add('hidden');
+                }
+            }
+
             el.ormawaSelect.innerHTML = '<option value="">-- Pilih Ormawa --</option>' + list.map((o) => {
                 const label = o.singkatan ? `${o.nama_ormawa} (${o.singkatan})` : o.nama_ormawa;
                 return `<option value="${escapeHtml(o.id)}">${escapeHtml(label)}</option>`;
@@ -867,9 +1129,9 @@
         // ========================
         function updateOrmawaProposalStats(list) {
             el.ormawaStatTotal.textContent = list.length;
-            el.ormawaStatProcess.textContent = list.filter((p) => ['submitted', 'approved_pembina'].includes(p.status)).length;
-            el.ormawaStatRevision.textContent = list.filter((p) => ['revision_pembina', 'revision_dekan'].includes(p.status)).length;
-            el.ormawaStatApproved.textContent = list.filter((p) => p.status === 'approved_dekan').length;
+            el.ormawaStatProcess.textContent = list.filter((p) => ['submitted', 'approved_pembina', 'approved_by_pembina'].includes(p.status)).length;
+            el.ormawaStatRevision.textContent = list.filter((p) => isRevisionPembinaStatus(p.status) || isRevisionDekanStatus(p.status)).length;
+            el.ormawaStatApproved.textContent = list.filter((p) => isApprovedDekanStatus(p.status)).length;
         }
 
         function renderOrmawaProposals() {
@@ -877,7 +1139,16 @@
             const statusFilter = el.ormawaProposalFilter.value;
 
             const filtered = ormawaProposals.filter((p) => {
-                if (statusFilter && p.status !== statusFilter) return false;
+                if (statusFilter) {
+                    const matchStatus = (
+                        p.status === statusFilter
+                        || (statusFilter === 'revision_pembina' && isRevisionPembinaStatus(p.status))
+                        || (statusFilter === 'revision_dekan' && isRevisionDekanStatus(p.status))
+                        || (statusFilter === 'approved_pembina' && ['approved_pembina', 'approved_by_pembina'].includes(p.status))
+                        || (statusFilter === 'approved_dekan' && isApprovedDekanStatus(p.status))
+                    );
+                    if (!matchStatus) return false;
+                }
                 if (!term) return true;
                 return [p.judul_kegiatan, p.deskripsi, p.nim_pengaju].join(' ').toLocaleLowerCase('id').includes(term);
             });
@@ -897,14 +1168,14 @@
                     ${filtered.map((p) => {
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
                         const hasFinalFile = p.file_final_available !== false && Boolean(p.file_final_path || p.file_final_url);
-                        const canResubmit = ['revision_pembina', 'revision_dekan'].includes(p.status);
-                        const resubmitTargetLabel = p.status === 'revision_dekan' ? 'Dekan (Tahap 2)' : 'Pembina (Tahap 1)';
-                        const isApproved = p.status === 'approved_dekan';
+                        const canResubmit = isRevisionPembinaStatus(p.status) || isRevisionDekanStatus(p.status);
+                        const resubmitTargetLabel = isRevisionDekanStatus(p.status) ? 'Dekan (Tahap 2)' : 'Pembina (Tahap 1)';
+                        const isApproved = isApprovedDekanStatus(p.status);
 
                         const resubmitBox = canResubmit ? `
                             <form data-resubmit-form data-proposal-id="${escapeHtml(p.id)}" class="mt-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
-                                <p class="text-xs font-semibold text-rose-900">Unggah Ulang Revisi Proposal</p>
-                                <p class="mt-0.5 text-[11px] text-rose-700">Setelah diunggah, proposal otomatis diteruskan kembali ke <strong>${escapeHtml(resubmitTargetLabel)}</strong>.</p>
+                                <p class="text-xs font-semibold text-rose-900">Kirim Ulang / Revisi Proposal</p>
+                                <p class="mt-0.5 text-[11px] text-rose-700">Unggah dokumen PDF revisi; setelah dikirim, proposal otomatis diteruskan kembali ke <strong>${escapeHtml(resubmitTargetLabel)}</strong>.</p>
                                 <div class="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
                                     <input
                                         type="file"
@@ -917,7 +1188,7 @@
                                         type="submit"
                                         class="shrink-0 cursor-pointer rounded-lg bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
-                                        Kirim Revisi
+                                        Kirim Ulang / Revisi
                                     </button>
                                 </div>
                             </form>
@@ -1191,12 +1462,24 @@
                                             <p class="text-xs font-bold text-slate-800">Keputusan Review Pembina</p>
                                             <div>
                                                 <label class="sr-only" for="pembina-aksi-${escapeHtml(p.id)}">Aksi Pembina</label>
-                                                <select id="pembina-aksi-${escapeHtml(p.id)}" name="aksi" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15">
+                                                <select id="pembina-aksi-${escapeHtml(p.id)}" name="aksi" data-pembina-aksi required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15">
                                                     <option value="">Pilih keputusan</option>
-                                                    <option value="approved">approved (Setujui & teruskan ke Dekan)</option>
+                                                    <option value="approved">approved (Setujui & unggah PDF bertanda tangan)</option>
                                                     <option value="revision">revision (Minta revisi ke Ormawa)</option>
                                                     <option value="rejected">rejected (Tolak proposal)</option>
                                                 </select>
+                                            </div>
+                                            <div data-pembina-file-wrapper class="hidden rounded-lg border border-indigo-200 bg-indigo-50/60 p-3">
+                                                <label for="pembina-file-${escapeHtml(p.id)}" class="block text-[11px] font-semibold text-indigo-900">
+                                                    Proposal Bertanda Tangan Pembina (PDF, maks. 5 MB) *
+                                                </label>
+                                                <input
+                                                    id="pembina-file-${escapeHtml(p.id)}"
+                                                    type="file"
+                                                    name="file_proposal"
+                                                    accept="application/pdf,.pdf"
+                                                    class="mt-1.5 block w-full text-xs text-slate-700 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 file:ring-1 file:ring-inset file:ring-indigo-200"
+                                                >
                                             </div>
                                             <div>
                                                 <label class="sr-only" for="pembina-catatan-${escapeHtml(p.id)}">Catatan Pembina</label>
@@ -1225,9 +1508,147 @@
                 }
                 pembinaProposals = Array.isArray(res.data?.data) ? res.data.data : [];
                 renderPembinaProposals();
+                if (el.staffOverviewPembinaQueue) el.staffOverviewPembinaQueue.textContent = pembinaProposals.length;
                 return true;
             } catch {
                 el.pembinaProposalsList.innerHTML = '<p class="py-8 text-center text-sm text-rose-700">Gagal terhubung ke server.</p>';
+                return false;
+            }
+        }
+
+        // Helper Riwayat Review untuk Pembina & Dekan
+        function renderStaffHistoryList({ records, rolePrefix, searchEl, filterEl, countEl, badgeEl, listEl, emptyLabel }) {
+            const term = (searchEl?.value || '').trim().toLocaleLowerCase('id');
+            const filterVal = filterEl?.value || '';
+
+            const filtered = records.filter((p) => {
+                if (filterVal && classifyHistoryStatus(p.status) !== filterVal) return false;
+                if (!term) return true;
+                return [
+                    p.judul_kegiatan,
+                    p.deskripsi,
+                    p.nim_pengaju,
+                    p.ormawa?.nama_ormawa,
+                    p.ormawa?.singkatan,
+                ].join(' ').toLocaleLowerCase('id').includes(term);
+            });
+
+            if (badgeEl) badgeEl.textContent = `${records.length} riwayat`;
+            if (countEl) countEl.textContent = `${filtered.length} proposal`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
+                        <p class="text-sm font-medium text-slate-700">${records.length ? 'Tidak ada riwayat yang cocok dengan filter.' : emptyLabel}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = `
+                <div class="space-y-4">
+                    ${filtered.map((p) => {
+                        const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
+                        const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
+                        const prodi = window.getProdiFromNim?.(p.nim_pengaju);
+                        const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
+                        const hasFinalFile = isApprovedDekanStatus(p.status) && p.file_final_available !== false && Boolean(p.file_final_path || p.file_final_url);
+
+                        return `
+                            <article class="rounded-xl border border-slate-200 p-4">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+                                            ${escapeHtml(ormawaName + ormawaTag)}
+                                        </span>
+                                        <h3 class="mt-2 text-sm font-bold text-slate-900 sm:text-base">${escapeHtml(p.judul_kegiatan)}</h3>
+                                        <p class="mt-1 text-xs text-slate-500">
+                                            Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
+                                            &bull; Pelaksanaan: <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong>
+                                            &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                        </p>
+                                    </div>
+                                    ${proposalStatusBadgeHtml(p.status)}
+                                </div>
+
+                                <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line">${escapeHtml(p.deskripsi || '-')}</p>
+
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    ${hasProposalFile ? `
+                                        <button type="button" data-proposal-file-preview="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Preview PDF
+                                        </button>
+                                        <button type="button" data-proposal-file-download="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Unduh PDF
+                                        </button>
+                                    ` : ''}
+                                    ${hasFinalFile ? `
+                                        <button type="button" data-proposal-file-preview="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/final" class="inline-flex cursor-pointer items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Preview Disposisi Final
+                                        </button>
+                                        <button type="button" data-proposal-file-download="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/final?download=1" data-filename="disposisi-final-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Unduh Disposisi Final
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                ${renderApprovalLogs(p.approval_logs)}
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        async function fetchHistoryWithFallback(endpoints, pendingStatusToExclude) {
+            let lastRes = null;
+            for (const ep of endpoints) {
+                const res = await apiRequest(ep);
+                lastRes = res;
+                if (res.ok && Array.isArray(res.data?.data)) {
+                    return {
+                        ok: true,
+                        data: res.data.data.filter((p) => p.status !== pendingStatusToExclude && p.status !== 'draft'),
+                    };
+                }
+                if (res.status !== 404 && res.status !== 405) {
+                    return { ok: false, message: extractApiError(res.data, 'Gagal memuat riwayat proposal.') };
+                }
+            }
+            return { ok: false, message: extractApiError(lastRes?.data, 'Endpoint riwayat belum tersedia di server.') };
+        }
+
+        function renderPembinaHistory() {
+            renderStaffHistoryList({
+                records: pembinaHistory,
+                rolePrefix: 'pembina',
+                searchEl: el.pembinaHistorySearch,
+                filterEl: el.pembinaHistoryFilter,
+                countEl: el.pembinaHistoryResultCount,
+                badgeEl: el.pembinaHistoryCountBadge,
+                listEl: el.pembinaHistoryList,
+                emptyLabel: 'Belum ada riwayat proposal yang direview Pembina.',
+            });
+        }
+
+        async function loadPembinaHistory() {
+            if (!el.pembinaHistoryList) return false;
+            el.pembinaHistoryList.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">Memuat riwayat proposal...</p>';
+            try {
+                const res = await fetchHistoryWithFallback(
+                    ['/pembina/proposals/history', '/pembina/history', '/pembina/proposals?history=1'],
+                    'submitted'
+                );
+                if (!res.ok) {
+                    el.pembinaHistoryList.innerHTML = `<p class="py-8 text-center text-sm text-rose-700">${escapeHtml(res.message)}</p>`;
+                    return false;
+                }
+                pembinaHistory = res.data;
+                renderPembinaHistory();
+                if (el.staffOverviewPembinaHistory) el.staffOverviewPembinaHistory.textContent = pembinaHistory.length;
+                return true;
+            } catch {
+                el.pembinaHistoryList.innerHTML = '<p class="py-8 text-center text-sm text-rose-700">Gagal terhubung ke server.</p>';
                 return false;
             }
         }
@@ -1349,9 +1770,45 @@
                 }
                 dekanProposals = Array.isArray(res.data?.data) ? res.data.data : [];
                 renderDekanProposals();
+                if (el.staffOverviewDekanQueue) el.staffOverviewDekanQueue.textContent = dekanProposals.length;
                 return true;
             } catch {
                 el.dekanProposalsList.innerHTML = '<p class="py-8 text-center text-sm text-rose-700">Gagal terhubung ke server.</p>';
+                return false;
+            }
+        }
+
+        function renderDekanHistory() {
+            renderStaffHistoryList({
+                records: dekanHistory,
+                rolePrefix: 'dekan',
+                searchEl: el.dekanHistorySearch,
+                filterEl: el.dekanHistoryFilter,
+                countEl: el.dekanHistoryResultCount,
+                badgeEl: el.dekanHistoryCountBadge,
+                listEl: el.dekanHistoryList,
+                emptyLabel: 'Belum ada riwayat proposal yang direview Dekan.',
+            });
+        }
+
+        async function loadDekanHistory() {
+            if (!el.dekanHistoryList) return false;
+            el.dekanHistoryList.innerHTML = '<p class="py-8 text-center text-sm text-slate-500">Memuat riwayat proposal...</p>';
+            try {
+                const res = await fetchHistoryWithFallback(
+                    ['/dekan/proposals/history', '/dekan/history', '/dekan/proposals?history=1'],
+                    'approved_pembina'
+                );
+                if (!res.ok) {
+                    el.dekanHistoryList.innerHTML = `<p class="py-8 text-center text-sm text-rose-700">${escapeHtml(res.message)}</p>`;
+                    return false;
+                }
+                dekanHistory = res.data;
+                renderDekanHistory();
+                if (el.staffOverviewDekanHistory) el.staffOverviewDekanHistory.textContent = dekanHistory.length;
+                return true;
+            } catch {
+                el.dekanHistoryList.innerHTML = '<p class="py-8 text-center text-sm text-rose-700">Gagal terhubung ke server.</p>';
                 return false;
             }
         }
@@ -1385,6 +1842,9 @@
             const formData = new FormData();
             formData.append('ormawa_id', el.ormawaSelect.value);
             formData.append('periode', el.periodeInput.value.trim());
+            if (el.nimSekretarisInput) {
+                formData.append('nim_sekretaris', el.nimSekretarisInput.value.trim());
+            }
             formData.append('file_sk', file);
 
             el.btnSubmitSk.disabled = true;
@@ -1524,7 +1984,7 @@
                 showBanner(el.ormawaProposalActionMsg, 'Gagal terhubung ke server saat mengunggah revisi.', 'error');
             } finally {
                 button.disabled = false;
-                button.textContent = 'Kirim Revisi';
+                button.textContent = 'Kirim Ulang / Revisi';
             }
         });
 
@@ -1565,7 +2025,9 @@
 
         bindProposalFileActions(el.ormawaProposalsContainer, el.ormawaProposalActionMsg, false);
         bindProposalFileActions(el.pembinaProposalsList, el.pembinaMessage, true);
+        bindProposalFileActions(el.pembinaHistoryList, el.pembinaMessage, true);
         bindProposalFileActions(el.dekanProposalsList, el.dekanMessage, true);
+        bindProposalFileActions(el.dekanHistoryList, el.dekanMessage, true);
 
         el.ormawaProposalsContainer?.addEventListener('click', async (event) => {
             const button = event.target.closest('[data-download-final]');
@@ -1726,34 +2188,85 @@
 
         // Pembina
         el.pembinaSearch?.addEventListener('input', renderPembinaProposals);
+        el.pembinaHistorySearch?.addEventListener('input', renderPembinaHistory);
+        el.pembinaHistoryFilter?.addEventListener('change', renderPembinaHistory);
+
+        el.pembinaProposalsList?.addEventListener('change', (event) => {
+            const select = event.target.closest('[data-pembina-aksi]');
+            if (!select) return;
+
+            const form = select.closest('form');
+            const wrapper = form?.querySelector('[data-pembina-file-wrapper]');
+            const fileInput = wrapper?.querySelector('input[type="file"]');
+            const needFile = select.value === 'approved';
+
+            wrapper?.classList.toggle('hidden', !needFile);
+            if (fileInput) {
+                fileInput.required = needFile;
+                if (!needFile) fileInput.value = '';
+            }
+        });
 
         el.pembinaProposalsList?.addEventListener('submit', async (event) => {
             const form = event.target.closest('[data-pembina-review-form]');
             if (!form) return;
 
             event.preventDefault();
+            el.pembinaMessage.classList.add('hidden');
+
+            const aksi = form.querySelector('select[name="aksi"]')?.value || '';
+            const catatan = form.querySelector('textarea[name="catatan"]')?.value.trim() || '';
+            const fileInput = form.querySelector('input[type="file"]');
+            const signedPdf = fileInput?.files?.[0] || null;
+
+            if (aksi === 'approved') {
+                const check = isValidPdf(signedPdf, 5120 * 1024);
+                if (!check.ok) {
+                    showSectionBanner(el.pembinaMessage, `File proposal bertanda tangan Pembina wajib valid: ${check.message}`, 'error');
+                    return;
+                }
+            }
+
+            const buildPembinaFormData = (fileKey) => {
+                const fd = new FormData();
+                fd.append('aksi', aksi);
+                fd.append('catatan', catatan);
+                if (aksi === 'approved' && signedPdf) {
+                    fd.append(fileKey, signedPdf);
+                }
+                return fd;
+            };
+
             const button = form.querySelector('button[type="submit"]');
-            const formData = new FormData(form);
             button.disabled = true;
             button.textContent = 'Menyimpan...';
-            el.pembinaMessage.classList.add('hidden');
 
             try {
                 const proposalId = encodeURIComponent(form.dataset.proposalId);
-                const res = await apiRequest(`/pembina/proposals/${proposalId}/review`, {
+                let res = await apiRequest(`/pembina/proposals/${proposalId}/review`, {
                     method: 'POST',
-                    body: JSON.stringify({
-                        aksi: formData.get('aksi'),
-                        catatan: String(formData.get('catatan') || '').trim(),
-                    }),
+                    body: buildPembinaFormData('file_proposal'),
                 });
+
+                // Jika backend mengharapkan nama field file lain (mis. file_pembina / file_signed), otomatis kirim ulang sekali dengan key tersebut
+                if (!res.ok && res.status === 422 && aksi === 'approved' && signedPdf && res.data?.errors) {
+                    const altFileKey = Object.keys(res.data.errors).find(
+                        (k) => k.startsWith('file') && k !== 'file_proposal'
+                    );
+                    if (altFileKey) {
+                        res = await apiRequest(`/pembina/proposals/${proposalId}/review`, {
+                            method: 'POST',
+                            body: buildPembinaFormData(altFileKey),
+                        });
+                    }
+                }
 
                 if (!res.ok) {
                     showSectionBanner(el.pembinaMessage, extractApiError(res.data, 'Keputusan Pembina gagal disimpan.'), 'error');
                     return;
                 }
 
-                const refreshed = await loadPembinaProposals();
+                const [refreshed] = await Promise.all([loadPembinaProposals(), loadPembinaHistory()]);
                 if (refreshed) {
                     showSectionBanner(el.pembinaMessage, res.data?.message || 'Keputusan Pembina berhasil disimpan.', 'success');
                 }
@@ -1769,14 +2282,25 @@
             el.btnRefreshPembina.disabled = true;
             el.pembinaMessage.classList.add('hidden');
             try {
-                await loadPembinaProposals();
+                await Promise.all([loadPembinaProposals(), loadPembinaHistory()]);
             } finally {
                 el.btnRefreshPembina.disabled = false;
             }
         });
 
+        el.btnRefreshPembinaHistory?.addEventListener('click', async () => {
+            el.btnRefreshPembinaHistory.disabled = true;
+            try {
+                await loadPembinaHistory();
+            } finally {
+                el.btnRefreshPembinaHistory.disabled = false;
+            }
+        });
+
         // Dekan
         el.dekanSearch?.addEventListener('input', renderDekanProposals);
+        el.dekanHistorySearch?.addEventListener('input', renderDekanHistory);
+        el.dekanHistoryFilter?.addEventListener('change', renderDekanHistory);
 
         el.dekanProposalsList?.addEventListener('change', (event) => {
             const select = event.target.closest('[data-dekan-aksi]');
@@ -1835,7 +2359,7 @@
                     return;
                 }
 
-                const refreshed = await loadDekanProposals();
+                const [refreshed] = await Promise.all([loadDekanProposals(), loadDekanHistory()]);
                 if (refreshed) {
                     showSectionBanner(el.dekanMessage, res.data?.message || 'Keputusan Dekan berhasil disimpan.', 'success');
                 }
@@ -1851,10 +2375,111 @@
             el.btnRefreshDekan.disabled = true;
             el.dekanMessage.classList.add('hidden');
             try {
-                await loadDekanProposals();
+                await Promise.all([loadDekanProposals(), loadDekanHistory()]);
             } finally {
                 el.btnRefreshDekan.disabled = false;
             }
+        });
+
+        el.btnRefreshDekanHistory?.addEventListener('click', async () => {
+            el.btnRefreshDekanHistory.disabled = true;
+            try {
+                await loadDekanHistory();
+            } finally {
+                el.btnRefreshDekanHistory.disabled = false;
+            }
+        });
+
+        // ========================
+        // VIEW SWITCHER STAF (PEMBINA / DEKAN) — TRANSISI MULUS
+        // ========================
+        const STAFF_TAB_META = {
+            'account': { title: 'Informasi Akun', hash: '#section-status' },
+            'pembina-review': { title: 'Review Proposal Pembina', hash: '#section-pembina-proposals' },
+            'pembina-history': { title: 'Riwayat Review Pembina', hash: '#section-pembina-history' },
+            'dekan-review': { title: 'Review Proposal Dekan', hash: '#section-dekan-proposals' },
+            'dekan-history': { title: 'Riwayat Review Dekan', hash: '#section-dekan-history' },
+        };
+
+        const STAFF_HASH_TO_TAB = {
+            '#section-status': 'account',
+            '#section-pembina-proposals': 'pembina-review',
+            '#section-pembina-history': 'pembina-history',
+            '#section-dekan-proposals': 'dekan-review',
+            '#section-dekan-history': 'dekan-history',
+        };
+
+        window.activateStaffView = function (tabName, updateHash = true) {
+            if (!STAFF_TAB_META[tabName]) tabName = 'account';
+            const statusSection = document.getElementById('section-status');
+
+            statusSection?.classList.toggle('hidden', tabName !== 'account');
+            el.staffOverviewSection?.classList.toggle('hidden', tabName !== 'account');
+            el.pembinaSection?.classList.toggle('hidden', tabName !== 'pembina-review');
+            el.pembinaHistorySection?.classList.toggle('hidden', tabName !== 'pembina-history');
+            el.dekanSection?.classList.toggle('hidden', tabName !== 'dekan-review');
+            el.dekanHistorySection?.classList.toggle('hidden', tabName !== 'dekan-history');
+
+            const targetMap = {
+                'account': [statusSection, el.staffOverviewSection],
+                'pembina-review': [el.pembinaSection],
+                'pembina-history': [el.pembinaHistorySection],
+                'dekan-review': [el.dekanSection],
+                'dekan-history': [el.dekanHistorySection],
+            };
+            (targetMap[tabName] || []).forEach((sec) => {
+                if (sec && !sec.classList.contains('hidden')) {
+                    window.animateViewEnter?.(sec);
+                }
+            });
+
+            if (el.pageTitle) {
+                el.pageTitle.textContent = STAFF_TAB_META[tabName].title;
+            }
+            window.setActiveSidebarItem?.(tabName);
+
+            if (updateHash && window.location.hash !== STAFF_TAB_META[tabName].hash) {
+                history.replaceState(null, '', STAFF_TAB_META[tabName].hash);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-jump-staff-tab]');
+            if (!btn) return;
+            const tab = btn.dataset.jumpStaffTab;
+            const roles = Array.isArray(currentDashboardUser?.roles)
+                ? currentDashboardUser.roles.map((r) => String(r).toLowerCase())
+                : [];
+            if (roles.includes('admin')) {
+                if (tab === 'pembina-review') {
+                    window.activateAdminView?.('pembina');
+                    el.pembinaHistorySection?.classList.add('hidden');
+                } else if (tab === 'pembina-history') {
+                    el.pembinaSection?.classList.add('hidden');
+                    el.pembinaHistorySection?.classList.remove('hidden');
+                    window.animateViewEnter?.(el.pembinaHistorySection);
+                } else if (tab === 'dekan-review') {
+                    window.activateAdminView?.('dekan');
+                    el.dekanHistorySection?.classList.add('hidden');
+                } else if (tab === 'dekan-history') {
+                    el.dekanSection?.classList.add('hidden');
+                    el.dekanHistorySection?.classList.remove('hidden');
+                    window.animateViewEnter?.(el.dekanHistorySection);
+                }
+                return;
+            }
+            window.activateStaffView(tab);
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (!currentDashboardUser || currentDashboardUser.user_type !== 'staff') return;
+            const roles = Array.isArray(currentDashboardUser.roles)
+                ? currentDashboardUser.roles.map((r) => String(r).toLowerCase())
+                : [];
+            if (roles.includes('admin')) return;
+            const mapped = STAFF_HASH_TO_TAB[window.location.hash];
+            if (mapped) window.activateStaffView(mapped, false);
         });
 
         // ========================
@@ -1862,6 +2487,7 @@
         // ========================
         async function renderDashboard(user) {
             if (!user) return;
+            currentDashboardUser = user;
 
             el.namaUser.textContent = `Halo, ${user.nama}`;
             el.infoMahasiswaBiasa.classList.add('hidden');
@@ -1870,8 +2496,13 @@
             el.pengurusSection.classList.add('hidden');
             el.adminSummarySection.classList.add('hidden');
             el.adminSkSection.classList.add('hidden');
+            el.staffOverviewSection?.classList.add('hidden');
+            el.staffOverviewPembinaCard?.classList.add('hidden');
+            el.staffOverviewDekanCard?.classList.add('hidden');
             el.pembinaSection.classList.add('hidden');
+            el.pembinaHistorySection?.classList.add('hidden');
             el.dekanSection.classList.add('hidden');
+            el.dekanHistorySection?.classList.add('hidden');
             window.SipengkoAdminModules?.hideAll();
             document.getElementById('section-status')?.classList.remove('hidden');
 
@@ -1900,7 +2531,7 @@
                     el.infoMahasiswaBiasa.classList.remove('hidden');
                     el.mahasiswaBiasaSection.classList.remove('hidden');
                     el.mahasiswaBiasaSection.classList.add('grid');
-                    await Promise.all([loadOrmawas(), loadSkStatus(false)]);
+                    await Promise.all([loadOrmawas(user), loadSkStatus(false)]);
                 }
             } else {
                 el.prodiBox?.classList.add('hidden');
@@ -1928,14 +2559,21 @@
                     tasks.push(window.SipengkoAdminModules?.init(user));
                 }
                 if (isPembina) {
-                    if (!isAdmin) el.pembinaSection.classList.remove('hidden');
+                    el.staffOverviewPembinaCard?.classList.remove('hidden');
                     tasks.push(loadPembinaProposals());
+                    tasks.push(loadPembinaHistory());
                 }
                 if (isDekan) {
-                    if (!isAdmin) el.dekanSection.classList.remove('hidden');
+                    el.staffOverviewDekanCard?.classList.remove('hidden');
                     tasks.push(loadDekanProposals());
+                    tasks.push(loadDekanHistory());
                 }
                 await Promise.all(tasks);
+
+                if (!isAdmin && (isPembina || isDekan)) {
+                    const initialStaffTab = STAFF_HASH_TO_TAB[window.location.hash] || 'account';
+                    window.activateStaffView(initialStaffTab, false);
+                }
             }
 
             el.loading.classList.add('hidden');
@@ -1974,4 +2612,76 @@
     })();
 </script>
 @include('admin.partials.admin-scripts')
+<script>
+    (function () {
+        // Tambahkan animasi transisi halus pada perpindahan tab Admin tanpa mengubah partial admin-scripts
+        if (typeof window.activateAdminView === 'function') {
+            const origActivateAdminView = window.activateAdminView;
+            window.activateAdminView = function (tabName, updateHash = true) {
+                origActivateAdminView(tabName, updateHash);
+                document.getElementById('section-pembina-history')?.classList.add('hidden');
+                document.getElementById('section-dekan-history')?.classList.add('hidden');
+                const sectionIds = {
+                    'dashboard': ['section-status', 'section-admin-summary'],
+                    'verifikasi-sk': ['section-verifikasi-sk'],
+                    'ormawa': ['section-admin-ormawa'],
+                    'staff': ['section-admin-staff'],
+                    'proposals': ['section-admin-proposals'],
+                    'pembina': ['section-pembina-proposals'],
+                    'dekan': ['section-dekan-proposals'],
+                }[tabName] || [];
+                sectionIds.forEach((id) => {
+                    const sec = document.getElementById(id);
+                    if (sec && !sec.classList.contains('hidden')) {
+                        window.animateViewEnter?.(sec);
+                    }
+                });
+            };
+        }
+
+        // Pastikan tombol "Unduh Disposisi Final" di modal detail Monitoring Proposal rapi & selalu muncul bila status final + file tersedia
+        let activeMonitoringProposalId = null;
+        document.getElementById('adminProposalsList')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-proposal-detail]');
+            if (btn) activeMonitoringProposalId = btn.dataset.proposalDetail;
+        });
+
+        const modalBody = document.getElementById('modalProposalDetailBody');
+        if (modalBody && typeof MutationObserver !== 'undefined') {
+            let syncingModal = false;
+            const observer = new MutationObserver(async () => {
+                if (syncingModal || !activeMonitoringProposalId) return;
+                const existingDownloadFinal = modalBody.querySelector('[data-admin-file-download*="/file/final"]');
+                if (existingDownloadFinal) {
+                    if (existingDownloadFinal.textContent.trim() === 'Unduh Disposisi Final (PDF)') {
+                        existingDownloadFinal.textContent = 'Unduh Disposisi Final';
+                    }
+                    return;
+                }
+                const fileBtnContainer = modalBody.querySelector('[data-admin-file-preview*="/file/proposal"]')?.parentElement;
+                if (!fileBtnContainer) return;
+
+                syncingModal = true;
+                try {
+                    const res = await apiRequest(`/admin/proposals/${encodeURIComponent(activeMonitoringProposalId)}`);
+                    const p = res.ok ? res.data?.data : null;
+                    const isFinal = p && ['approved_dekan', 'approved_by_dekan', 'approved'].includes(p.status);
+                    const hasFinal = p && (p.file_final_available !== undefined ? Boolean(p.file_final_available) : Boolean(p.file_final_path));
+                    if (isFinal && hasFinal && !modalBody.querySelector('[data-admin-file-download*="/file/final"]')) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.dataset.adminFileDownload = `/admin/proposals/${encodeURIComponent(p.id)}/file/final?download=1`;
+                        btn.dataset.filename = `disposisi-final-${p.id}.pdf`;
+                        btn.className = 'cursor-pointer rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60';
+                        btn.textContent = 'Unduh Disposisi Final';
+                        fileBtnContainer.appendChild(btn);
+                    }
+                } finally {
+                    syncingModal = false;
+                }
+            });
+            observer.observe(modalBody, { childList: true });
+        }
+    })();
+</script>
 @endpush

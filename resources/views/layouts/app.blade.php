@@ -6,6 +6,59 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SIPENGKO')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        @keyframes sipengkoViewFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .sipengko-view-enter {
+            animation: sipengkoViewFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        /* Perbaikan layout & anti tumpang-tindih kolom Aksi dan Modal Detail Monitoring Proposal Admin */
+        #section-admin-proposals #adminProposalsList table {
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+        #section-admin-proposals #adminProposalsList th,
+        #section-admin-proposals #adminProposalsList td {
+            vertical-align: middle;
+        }
+        #section-admin-proposals #adminProposalsList th:nth-child(4),
+        #section-admin-proposals #adminProposalsList td:nth-child(4),
+        #section-admin-proposals #adminProposalsList th:last-child,
+        #section-admin-proposals #adminProposalsList td:last-child {
+            white-space: nowrap;
+        }
+        #section-admin-proposals #adminProposalsList td:last-child {
+            width: 1%;
+            text-align: right;
+            padding-left: 1rem;
+        }
+        #section-admin-proposals #adminProposalsList td:last-child button,
+        #modalProposalDetail #modalProposalDetailBody button {
+            position: static;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        #modalProposalDetail {
+            z-index: 60;
+        }
+        #modalProposalDetail > div {
+            position: relative;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
@@ -468,16 +521,42 @@
                     items.push({ href: '#section-admin-ormawa', label: 'Data Ormawa', adminTab: 'ormawa' });
                     items.push({ href: '#section-admin-staff', label: 'Manajemen Staf & Pembina', adminTab: 'staff' });
                     items.push({ href: '#section-admin-proposals', label: 'Monitoring Proposal', adminTab: 'proposals' });
+
+                    if (roles.includes('pembina')) {
+                        items.push({ href: '#section-pembina-proposals', label: 'Review Proposal Pembina', adminTab: 'pembina' });
+                    }
+                    if (roles.includes('dekan')) {
+                        items.push({ href: '#section-dekan-proposals', label: 'Review Proposal Dekan', adminTab: 'dekan' });
+                    }
                 } else {
-                    items.push({ href: '#section-status', label: 'Ringkasan Akun', active: true });
-                }
+                    const multiStaffRole = roles.includes('pembina') && roles.includes('dekan');
+                    items.push({ href: '#section-status', label: 'Informasi Akun', staffTab: 'account', active: true });
 
-                if (roles.includes('pembina')) {
-                    items.push({ href: '#section-pembina-proposals', label: 'Review Proposal Pembina', adminTab: roles.includes('admin') ? 'pembina' : null });
-                }
+                    if (roles.includes('pembina')) {
+                        items.push({
+                            href: '#section-pembina-proposals',
+                            label: multiStaffRole ? 'Review Proposal Pembina' : 'Review Proposal',
+                            staffTab: 'pembina-review',
+                        });
+                        items.push({
+                            href: '#section-pembina-history',
+                            label: multiStaffRole ? 'Riwayat Pembina' : 'Riwayat',
+                            staffTab: 'pembina-history',
+                        });
+                    }
 
-                if (roles.includes('dekan')) {
-                    items.push({ href: '#section-dekan-proposals', label: 'Review Proposal Dekan', adminTab: roles.includes('admin') ? 'dekan' : null });
+                    if (roles.includes('dekan')) {
+                        items.push({
+                            href: '#section-dekan-proposals',
+                            label: multiStaffRole ? 'Review Proposal Dekan' : 'Review Proposal',
+                            staffTab: 'dekan-review',
+                        });
+                        items.push({
+                            href: '#section-dekan-history',
+                            label: multiStaffRole ? 'Riwayat Dekan' : 'Riwayat',
+                            staffTab: 'dekan-history',
+                        });
+                    }
                 }
             }
 
@@ -485,13 +564,24 @@
                 const cls = item.active
                     ? 'bg-indigo-50 text-indigo-700 font-semibold'
                     : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900';
-                const tabAttr = item.adminTab ? ` data-admin-tab="${escapeHtml(item.adminTab)}"` : '';
+                const tabAttr = item.adminTab
+                    ? ` data-admin-tab="${escapeHtml(item.adminTab)}"`
+                    : (item.staffTab ? ` data-staff-tab="${escapeHtml(item.staffTab)}"` : '');
                 return `<a href="${item.href}" data-nav-link${tabAttr} class="block rounded-xl px-3 py-2 text-sm transition ${cls}">${escapeHtml(item.label)}</a>`;
             }).join('');
 
+            window.animateViewEnter = function (element) {
+                if (!element) return;
+                element.classList.remove('sipengko-view-enter');
+                void element.offsetWidth;
+                element.classList.add('sipengko-view-enter');
+            };
+
             window.setActiveSidebarItem = function (matcher) {
                 nav.querySelectorAll('[data-nav-link]').forEach((el) => {
-                    const isMatch = typeof matcher === 'function' ? matcher(el) : el.dataset.adminTab === matcher;
+                    const isMatch = typeof matcher === 'function'
+                        ? matcher(el)
+                        : (el.dataset.adminTab === matcher || el.dataset.staffTab === matcher);
                     el.className = isMatch
                         ? 'block rounded-xl bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition'
                         : 'block rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
@@ -505,6 +595,21 @@
                         window.activateAdminView(link.dataset.adminTab);
                         window.closeMobileSidebar?.();
                         return;
+                    }
+                    if (link.dataset.staffTab && typeof window.activateStaffView === 'function') {
+                        e.preventDefault();
+                        window.activateStaffView(link.dataset.staffTab);
+                        window.closeMobileSidebar?.();
+                        return;
+                    }
+                    const targetId = link.getAttribute('href');
+                    if (targetId && targetId.startsWith('#')) {
+                        const targetEl = document.querySelector(targetId);
+                        if (targetEl) {
+                            e.preventDefault();
+                            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            window.animateViewEnter(targetEl);
+                        }
                     }
                     window.setActiveSidebarItem((el) => el === link);
                     window.closeMobileSidebar?.();
