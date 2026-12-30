@@ -7,13 +7,13 @@
         </div>
 
         <!-- Tab Switcher: Pembina & Dekan (SSO) vs Akun Admin Lokal -->
-        <div class="inline-flex rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Jenis Manajemen Staf">
+        <div class="grid w-full grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto" role="tablist" aria-label="Jenis Manajemen Staf">
             <button
                 type="button"
                 id="tabStaffSso"
                 role="tab"
                 aria-selected="true"
-                class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80 transition"
+                class="cursor-pointer rounded-lg bg-white px-3 py-1.5 text-center text-xs font-semibold text-indigo-700 shadow-2xs ring-1 ring-slate-200/80 transition"
             >
                 Pembina &amp; Dekan (SSO)
             </button>
@@ -22,7 +22,7 @@
                 id="tabAdminLocal"
                 role="tab"
                 aria-selected="false"
-                class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
+                class="cursor-pointer rounded-lg px-3 py-1.5 text-center text-xs font-semibold text-slate-600 transition hover:text-slate-900"
             >
                 Akun Admin Lokal
             </button>
@@ -55,7 +55,7 @@
 
         <p id="adminStaffMessage" role="status" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></p>
 
-        <div class="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_10rem_auto]">
+        <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_10rem_10rem_auto]">
             <label class="sr-only" for="adminStaffSearch">Cari staf</label>
             <input
                 id="adminStaffSearch"
@@ -92,7 +92,7 @@
     <!-- PANEL 2: Akun Admin Lokal (Tanpa SSO) -->
     <div id="panelAdminLocal" class="hidden px-5 py-4 sm:px-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <p class="text-xs text-slate-600">
+            <p class="text-xs leading-relaxed text-slate-600">
                 Akun Admin Kemahasiswaan dibuat dan dikelola secara <strong>lokal (tanpa SSO)</strong> menggunakan nama, username/email, dan password.
             </p>
             <div class="flex flex-wrap items-center gap-2">

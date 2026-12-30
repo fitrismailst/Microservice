@@ -26,7 +26,7 @@
 
             <!-- Kartu Login Putih di Tengah Layar -->
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                <div class="border-b border-slate-100 px-6 pt-6 pb-5 sm:px-8">
+                <div class="border-b border-slate-100 px-5 pt-6 pb-5 sm:px-8">
                     <h2 class="text-base font-bold text-slate-900">Masuk ke Portal</h2>
                     <p class="mt-0.5 text-xs text-slate-500">Pilih jenis akun Anda untuk melanjutkan.</p>
 
@@ -55,7 +55,7 @@
                     </div>
                 </div>
 
-                <div class="px-6 py-6 sm:px-8">
+                <div class="px-5 py-6 sm:px-8">
                     <!-- Pesan Error -->
                     <div
                         id="loginErrorBox"
@@ -71,21 +71,22 @@
                         <form id="formLoginMahasiswa" action="{{ url('/api/auth/login/mahasiswa') }}" method="POST" class="space-y-4">
                             @csrf
                             <div>
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between gap-2">
                                     <label for="nim" class="block text-sm font-medium text-slate-700">NIM Mahasiswa</label>
-                                    <span class="text-[11px] font-medium text-indigo-700">SSO UNUJA</span>
+                                    <span class="text-[11px] font-semibold text-indigo-700">SSO UNUJA</span>
                                 </div>
                                 <input
                                     type="text"
                                     id="nim"
                                     name="nim"
+                                    inputmode="numeric"
                                     required
                                     autofocus
                                     autocomplete="username"
-                                    placeholder="Contoh: 2321300001"
+                                    placeholder="Contoh: 2321500132"
                                     class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
                                 >
-                                <p class="mt-1.5 text-xs text-slate-500">
+                                <p class="mt-1.5 text-xs leading-relaxed text-slate-500">
                                     Masukkan NIM aktif yang terdaftar di SSO Fakultas Teknik.
                                 </p>
                             </div>
@@ -105,9 +106,9 @@
                         <form id="formLoginStaff" action="{{ url('/api/auth/login/staff') }}" method="POST" class="space-y-4">
                             @csrf
                             <div>
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between gap-2">
                                     <label for="id_penduduk" class="block text-sm font-medium text-slate-700">ID Staff</label>
-                                    <span class="text-[11px] font-medium text-slate-500">Admin / Pembina / Dekan</span>
+                                    <span class="text-[11px] font-medium text-slate-500">Pembina / Dekan / Admin</span>
                                 </div>
                                 <input
                                     type="text"
@@ -115,10 +116,10 @@
                                     name="id_penduduk"
                                     required
                                     autocomplete="username"
-                                    placeholder="Contoh: ADM-FT-01"
+                                    placeholder="Contoh: aaaa043 atau ADM-FT-01"
                                     class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
                                 >
-                                <p class="mt-1.5 text-xs text-slate-500">
+                                <p class="mt-1.5 text-xs leading-relaxed text-slate-500">
                                     Masukkan ID Staff aktif Fakultas Teknik.
                                 </p>
                             </div>
@@ -184,29 +185,27 @@
                 errorBox.classList.remove('hidden');
             }
 
-            tabMahasiswa.addEventListener('click', () => {
+            function activateTab(mode) {
                 clearError();
-                tabMahasiswa.className = activeClass;
-                tabMahasiswa.setAttribute('aria-selected', 'true');
-                tabStaff.className = inactiveClass;
-                tabStaff.setAttribute('aria-selected', 'false');
-                panelMahasiswa.classList.remove('hidden');
-                panelStaff.classList.add('hidden');
-                document.getElementById('nim').focus();
-            });
+                const tabs = [
+                    { key: 'mahasiswa', tab: tabMahasiswa, panel: panelMahasiswa, focusId: 'nim' },
+                    { key: 'staff', tab: tabStaff, panel: panelStaff, focusId: 'id_penduduk' },
+                ];
+                tabs.forEach(({ key, tab, panel, focusId }) => {
+                    const isSelected = key === mode;
+                    tab.className = isSelected ? activeClass : inactiveClass;
+                    tab.setAttribute('aria-selected', String(isSelected));
+                    panel.classList.toggle('hidden', !isSelected);
+                    if (isSelected) {
+                        document.getElementById(focusId)?.focus();
+                    }
+                });
+            }
 
-            tabStaff.addEventListener('click', () => {
-                clearError();
-                tabStaff.className = activeClass;
-                tabStaff.setAttribute('aria-selected', 'true');
-                tabMahasiswa.className = inactiveClass;
-                tabMahasiswa.setAttribute('aria-selected', 'false');
-                panelStaff.classList.remove('hidden');
-                panelMahasiswa.classList.add('hidden');
-                document.getElementById('id_penduduk').focus();
-            });
+            tabMahasiswa.addEventListener('click', () => activateTab('mahasiswa'));
+            tabStaff.addEventListener('click', () => activateTab('staff'));
 
-            async function submitLogin({ endpoint, payload, button, labelEl, idleText }) {
+            async function submitLogin({ endpoint, payload, button, labelEl, idleText, onUnauthorized }) {
                 clearError();
                 button.disabled = true;
                 labelEl.textContent = 'Memproses...';
@@ -226,7 +225,12 @@
 
                     if (!res.ok) {
                         const validationMsg = data?.errors ? Object.values(data.errors).flat()[0] : null;
-                        showError(validationMsg || data?.message || 'Periksa kembali NIM atau ID Staff Anda.');
+                        const msg = validationMsg || data?.message || 'Periksa kembali kredensial akun Anda.';
+                        if (typeof onUnauthorized === 'function') {
+                            onUnauthorized(res.status, msg);
+                        } else {
+                            showError(msg);
+                        }
                         return;
                     }
 
@@ -251,12 +255,20 @@
 
             document.getElementById('formLoginMahasiswa').addEventListener('submit', (e) => {
                 e.preventDefault();
+                const nimVal = document.getElementById('nim').value.trim();
                 submitLogin({
                     endpoint: '/api/auth/login/mahasiswa',
-                    payload: { nim: document.getElementById('nim').value.trim() },
+                    payload: { nim: nimVal },
                     button: document.getElementById('btnSubmitMahasiswa'),
                     labelEl: document.getElementById('labelSubmitMahasiswa'),
                     idleText: 'Masuk sebagai Mahasiswa',
+                    onUnauthorized: (status, msg) => {
+                        if (status === 403 && msg.toLowerCase().includes('staf')) {
+                            activateTab('staff');
+                            document.getElementById('id_penduduk').value = nimVal;
+                        }
+                        showError(msg);
+                    },
                 });
             });
 

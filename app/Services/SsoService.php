@@ -46,6 +46,15 @@ class SsoService
                 ];
             }
 
+            $kodeProdi = strlen($nim) >= 5 ? substr($nim, 2, 3) : '';
+            $prodiMock = match ($kodeProdi) {
+                '213'   => 'Teknik Elektro',
+                '214'   => 'Teknik Informatika',
+                '215'   => 'Teknologi Informasi',
+                default => 'Teknik Informatika',
+            };
+            $angkatanMock = strlen($nim) >= 2 ? '20' . substr($nim, 0, 2) : '2023';
+
             return [
                 'success' => true,
                 'data'    => [
@@ -57,8 +66,8 @@ class SsoService
                             'nama_lengkap' => "Mahasiswa Dummy ({$nim})",
                             'id_fakultas'  => 'FT',
                             'fakultas'     => 'Fakultas Teknik',
-                            'prodi'        => 'Informatika',
-                            'tahun_masuk'  => '2023',
+                            'prodi'        => $prodiMock,
+                            'tahun_masuk'  => $angkatanMock,
                         ],
                     ],
                 ],

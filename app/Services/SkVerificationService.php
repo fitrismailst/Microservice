@@ -29,6 +29,9 @@ class SkVerificationService
         $sk->nama_mahasiswa = $sk->relationLoaded('mahasiswa')
             ? $sk->mahasiswa?->name
             : null;
+        $sk->nama_sekretaris = $sk->relationLoaded('sekretaris')
+            ? $sk->sekretaris?->name
+            : null;
     }
 
     public function getOrmawas(): Collection
@@ -117,7 +120,7 @@ class SkVerificationService
             'status' => 'pending',
         ]);
 
-        $loaded = $sk->load(['ormawa', 'mahasiswa:id,identifier,name']);
+        $loaded = $sk->load(['ormawa', 'mahasiswa:id,identifier,name', 'sekretaris:id,identifier,name']);
         $this->appendMeta($loaded);
 
         return $loaded;
@@ -125,7 +128,7 @@ class SkVerificationService
 
     public function getByNim(string $nim): Collection
     {
-        return SkVerification::with(['ormawa', 'mahasiswa:id,identifier,name'])
+        return SkVerification::with(['ormawa', 'mahasiswa:id,identifier,name', 'sekretaris:id,identifier,name'])
             ->where('nim', $nim)
             ->latest()
             ->get()
@@ -134,7 +137,7 @@ class SkVerificationService
 
     public function getAll(?string $status = null): Collection
     {
-        $query = SkVerification::with(['ormawa', 'mahasiswa:id,identifier,name'])->latest();
+        $query = SkVerification::with(['ormawa', 'mahasiswa:id,identifier,name', 'sekretaris:id,identifier,name'])->latest();
 
         if ($status) {
             $query->where('status', $status);
@@ -145,7 +148,7 @@ class SkVerificationService
 
     public function getDetail(SkVerification $sk): SkVerification
     {
-        $loaded = $sk->load(['ormawa', 'verifier', 'mahasiswa:id,identifier,name']);
+        $loaded = $sk->load(['ormawa', 'verifier', 'mahasiswa:id,identifier,name', 'sekretaris:id,identifier,name']);
         $this->appendMeta($loaded);
 
         return $loaded;
@@ -160,7 +163,7 @@ class SkVerificationService
             'verified_at' => now(),
         ]);
 
-        $fresh = $sk->fresh(['ormawa', 'verifier', 'mahasiswa:id,identifier,name']);
+        $fresh = $sk->fresh(['ormawa', 'verifier', 'mahasiswa:id,identifier,name', 'sekretaris:id,identifier,name']);
         $this->appendMeta($fresh);
 
         return $fresh;

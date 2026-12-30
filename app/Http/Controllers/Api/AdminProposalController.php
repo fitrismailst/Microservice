@@ -46,42 +46,8 @@ class AdminProposalController extends Controller
 
     public function file(Request $request, Proposal $proposal, string $type): StreamedResponse|JsonResponse
     {
-        if (! in_array($type, ['proposal', 'final'], true)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tipe berkas tidak valid.',
-            ], 404);
-        }
-
-        if ($type === 'final' && $proposal->status !== 'approved_dekan') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Berkas disposisi final PDF belum tersedia karena proposal belum disetujui Dekan.',
-            ], 404);
-        }
-
-        $path = $type === 'proposal' ? $proposal->file_proposal_path : $proposal->file_final_path;
-
-        if (! $path || ! Storage::disk('public')->exists($path)) {
-            $label = $type === 'proposal' ? 'Berkas proposal PDF' : 'Berkas disposisi final PDF';
-
-            return response()->json([
-                'success' => false,
-                'message' => "{$label} belum tersedia.",
-            ], 404);
-        }
-
         $download = filter_var($request->query('download', false), FILTER_VALIDATE_BOOLEAN);
 
-        if ($download) {
-            $filename = $type === 'final' ? "disposisi-final-{$proposal->id}.pdf" : "proposal-{$proposal->id}.pdf";
-
-            return Storage::disk('public')->download($path, $filename);
-        }
-
-        return Storage::disk('public')->response($path, basename($path), [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.basename($path).'"',
-        ]);
+        return $this->proposalService->streamProposalFile($proposal, $type, $download);
     }
 }

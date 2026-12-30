@@ -324,30 +324,30 @@
         }
 
         dom.ormawaList.innerHTML = `
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <div class="sipengko-table-wrap overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full min-w-[840px] border-collapse text-left text-sm">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                         <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
-                        <th class="px-4 py-3">Ormawa</th>
-                        <th class="px-4 py-3">Pembina</th>
-                        <th class="px-4 py-3">Aktivitas</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Ormawa</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Pembina</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Aktivitas</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                        <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                     ${filtered.map((o, idx) => {
                         const pembinaText = o.pembina
-                            ? `<p class="font-medium text-slate-800">${escapeHtml(o.pembina.nama_cache || o.pembina.id_penduduk)}</p><p class="font-mono text-[11px] text-slate-400">${escapeHtml(o.pembina.id_penduduk)}</p>`
+                            ? `<p class="font-medium text-slate-800">${escapeHtml(o.pembina.nama_cache || o.pembina.id_penduduk)}</p><p class="font-mono text-[11px] text-slate-400">ID Staff: ${escapeHtml(o.pembina.id_penduduk)}</p>`
                             : '<span class="text-xs text-slate-400">Belum ditetapkan</span>';
 
                         const toggleAction = o.is_active
-                            ? `<button type="button" data-ormawa-deactivate="${escapeHtml(o.id)}" class="cursor-pointer rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60">Nonaktifkan</button>`
-                            : `<button type="button" data-ormawa-activate="${escapeHtml(o.id)}" class="cursor-pointer rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60">Aktifkan</button>`;
+                            ? `<button type="button" data-ormawa-deactivate="${escapeHtml(o.id)}" class="cursor-pointer rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-rose-700 transition hover:bg-rose-50 disabled:opacity-60">Nonaktifkan</button>`
+                            : `<button type="button" data-ormawa-activate="${escapeHtml(o.id)}" class="cursor-pointer rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60">Aktifkan</button>`;
 
                         return `
-                            <tr class="align-middle hover:bg-slate-50/70">
+                            <tr class="align-middle transition hover:bg-slate-50/70">
                                 <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
                                 <td class="px-4 py-3.5">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -357,12 +357,12 @@
                                     <p class="mt-0.5 text-[11px] text-slate-400">ID Fakultas: ${escapeHtml(o.id_fakultas)}</p>
                                 </td>
                                 <td class="px-4 py-3.5 text-xs">${pembinaText}</td>
-                                <td class="px-4 py-3.5 text-xs text-slate-600">
+                                <td class="px-4 py-3.5 text-xs whitespace-nowrap text-slate-600">
                                     <span class="font-semibold text-slate-800">${escapeHtml(o.sk_verifications_count ?? 0)}</span> SK &bull;
                                     <span class="font-semibold text-slate-800">${escapeHtml(o.proposals_count ?? 0)}</span> Proposal
                                 </td>
-                                <td class="px-4 py-3.5">${activeBadge(Boolean(o.is_active))}</td>
-                                <td class="px-4 py-3.5 text-right">
+                                <td class="px-4 py-3.5 whitespace-nowrap">${activeBadge(Boolean(o.is_active))}</td>
+                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button" data-ormawa-edit="${escapeHtml(o.id)}" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Edit</button>
                                         ${toggleAction}
@@ -505,17 +505,17 @@
         }
 
         dom.staffList.innerHTML = `
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <div class="sipengko-table-wrap overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full min-w-[880px] border-collapse text-left text-sm">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                         <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
-                        <th class="px-4 py-3">ID Staff</th>
-                        <th class="px-4 py-3">Nama (SSO)</th>
-                        <th class="px-4 py-3">Role</th>
-                        <th class="px-4 py-3">Ormawa Binaan</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3 whitespace-nowrap">ID Staff</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Nama (SSO)</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Role</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Ormawa Binaan</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                        <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
@@ -531,18 +531,18 @@
                         }
 
                         const toggleBtn = s.is_active
-                            ? `<button type="button" data-staff-toggle="${escapeHtml(s.id)}" data-target-active="0" class="cursor-pointer rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60">Nonaktifkan</button>`
-                            : `<button type="button" data-staff-toggle="${escapeHtml(s.id)}" data-target-active="1" class="cursor-pointer rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60">Aktifkan</button>`;
+                            ? `<button type="button" data-staff-toggle="${escapeHtml(s.id)}" data-target-active="0" class="cursor-pointer rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-rose-700 transition hover:bg-rose-50 disabled:opacity-60">Nonaktifkan</button>`
+                            : `<button type="button" data-staff-toggle="${escapeHtml(s.id)}" data-target-active="1" class="cursor-pointer rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60">Aktifkan</button>`;
 
                         return `
-                            <tr class="align-middle hover:bg-slate-50/70">
+                            <tr class="align-middle transition hover:bg-slate-50/70">
                                 <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
-                                <td class="px-4 py-3.5 font-mono text-xs font-semibold text-slate-800">${escapeHtml(s.id_penduduk)}</td>
+                                <td class="px-4 py-3.5 font-mono text-xs font-semibold whitespace-nowrap text-slate-800">${escapeHtml(s.id_penduduk)}</td>
                                 <td class="px-4 py-3.5 font-medium text-slate-900">${escapeHtml(s.nama_cache || '-')}</td>
-                                <td class="px-4 py-3.5">${roleBadge(s.role)}</td>
+                                <td class="px-4 py-3.5 whitespace-nowrap">${roleBadge(s.role)}</td>
                                 <td class="px-4 py-3.5">${binaanHtml}</td>
-                                <td class="px-4 py-3.5">${activeBadge(Boolean(s.is_active))}</td>
-                                <td class="px-4 py-3.5 text-right">
+                                <td class="px-4 py-3.5 whitespace-nowrap">${activeBadge(Boolean(s.is_active))}</td>
+                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button type="button" data-staff-edit="${escapeHtml(s.id)}" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Edit</button>
                                         ${toggleBtn}
@@ -629,7 +629,7 @@
         }
 
         dom.localList.innerHTML = `
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <div class="sipengko-table-wrap overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full min-w-[800px] border-collapse text-left text-sm">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
@@ -732,6 +732,7 @@
             if (!term) return true;
             return [
                 p.judul_kegiatan,
+                p.nama_pengaju,
                 p.nim_pengaju,
                 window.getProdiFromNim?.(p.nim_pengaju),
                 p.ormawa?.nama_ormawa,
@@ -751,16 +752,16 @@
         }
 
         dom.proposalsList.innerHTML = `
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <div class="sipengko-table-wrap overflow-x-auto rounded-xl border border-slate-200">
             <table class="w-full min-w-[880px] border-collapse text-left text-sm">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                         <th class="w-12 px-3 py-3 text-center whitespace-nowrap">No</th>
-                        <th class="px-4 py-3">Kegiatan</th>
-                        <th class="px-4 py-3">Ormawa</th>
-                        <th class="px-4 py-3">Pelaksanaan &amp; Anggaran</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3 text-right">Aksi</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Kegiatan &amp; Pengaju</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Ormawa</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Pelaksanaan &amp; Anggaran</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                        <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
@@ -768,26 +769,29 @@
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaSingkatan = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
+                        const pengajuDisplay = p.nama_pengaju
+                            ? `<span class="font-medium text-slate-700">${escapeHtml(p.nama_pengaju)}</span> &bull; NIM <span class="font-mono font-medium text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</span>`
+                            : `NIM <span class="font-mono font-medium text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</span>`;
 
                         return `
-                            <tr class="align-middle hover:bg-slate-50/70">
+                            <tr class="align-middle transition hover:bg-slate-50/70">
                                 <td class="px-3 py-3.5 text-center text-xs font-semibold tabular-nums whitespace-nowrap text-slate-500">${idx + 1}</td>
                                 <td class="px-4 py-3.5">
                                     <p class="font-semibold text-slate-900">${escapeHtml(p.judul_kegiatan)}</p>
                                     <p class="mt-0.5 text-xs text-slate-500">
-                                        NIM <span class="font-mono font-medium text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</span>${prodi ? ` &bull; ${escapeHtml(prodi)}` : ''}
+                                        ${pengajuDisplay}${prodi ? ` &bull; <span class="text-indigo-700">${escapeHtml(prodi)}</span>` : ''}
                                     </p>
                                 </td>
                                 <td class="px-4 py-3.5 text-xs text-slate-700">
                                     <p class="font-medium text-slate-900">${escapeHtml(ormawaName + ormawaSingkatan)}</p>
                                     <p class="mt-0.5 text-[11px] text-slate-400">Diajukan ${escapeHtml(window.formatDate(p.created_at))}</p>
                                 </td>
-                                <td class="px-4 py-3.5 text-xs">
+                                <td class="px-4 py-3.5 text-xs whitespace-nowrap">
                                     <p class="font-medium text-slate-800">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</p>
                                     <p class="mt-0.5 font-semibold text-indigo-700">${escapeHtml(window.formatRupiah(p.anggaran))}</p>
                                 </td>
-                                <td class="px-4 py-3.5">${proposalBadge(p.status)}</td>
-                                <td class="px-4 py-3.5 text-right">
+                                <td class="px-4 py-3.5 whitespace-nowrap">${proposalBadge(p.status)}</td>
+                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                     <button
                                         type="button"
                                         data-proposal-detail="${escapeHtml(p.id)}"
@@ -832,10 +836,14 @@
         const hasProposalFile = p.file_proposal_available !== undefined
             ? Boolean(p.file_proposal_available)
             : Boolean(p.file_proposal_path);
+        const hasSignedFile = p.file_pembina_signed_available !== undefined
+            ? Boolean(p.file_pembina_signed_available)
+            : Boolean(p.file_pembina_signed_path);
         const hasFinalFile = p.status === 'approved_dekan' && (p.file_final_available !== undefined
             ? Boolean(p.file_final_available)
             : Boolean(p.file_final_path));
         const proposalFileMissing = Boolean(p.file_proposal_path) && !hasProposalFile;
+        const signedFileMissing = Boolean(p.file_pembina_signed_path) && !hasSignedFile;
         const finalFileMissing = p.status === 'approved_dekan' && Boolean(p.file_final_path) && !hasFinalFile;
         const logs = Array.isArray(p.approval_logs) ? p.approval_logs : [];
 
@@ -891,8 +899,10 @@
 
                 <div class="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:grid-cols-2">
                     <div>
-                        <p class="text-[11px] text-slate-500">NIM Pengaju</p>
-                        <p class="mt-0.5 font-mono font-semibold text-slate-900">${escapeHtml(p.nim_pengaju || '-')}${prodi ? ` <span class="font-sans font-normal text-indigo-700">(${escapeHtml(prodi)})</span>` : ''}</p>
+                        <p class="text-[11px] text-slate-500">Mahasiswa Pengaju</p>
+                        <p class="mt-0.5 font-semibold text-slate-900">
+                            ${p.nama_pengaju ? `${escapeHtml(p.nama_pengaju)} &bull; ` : ''}<span class="font-mono">${escapeHtml(p.nim_pengaju || '-')}</span>${prodi ? ` <span class="font-normal text-indigo-700">(${escapeHtml(prodi)})</span>` : ''}
+                        </p>
                     </div>
                     <div>
                         <p class="text-[11px] text-slate-500">Pembina Ormawa</p>
@@ -933,18 +943,29 @@
                                 Unduh Proposal (PDF)
                             </button>
                         ` : (proposalFileMissing
-                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas proposal (PDF) tidak ditemukan di server — file fisik belum tersalin/terhapus.</span>'
+                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas proposal (PDF) belum tersalin di storage server.</span>'
                             : '<span class="text-xs text-slate-400">Berkas proposal belum tersedia.</span>')}
+
+                        ${hasSignedFile ? `
+                            <button type="button" data-admin-file-preview="/admin/proposals/${escapeHtml(p.id)}/file/pembina_signed" class="cursor-pointer rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60">
+                                Lihat TTD Pembina (PDF)
+                            </button>
+                            <button type="button" data-admin-file-download="/admin/proposals/${escapeHtml(p.id)}/file/pembina_signed?download=1" data-filename="proposal-ttd-pembina-${escapeHtml(p.id)}.pdf" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">
+                                Unduh TTD Pembina
+                            </button>
+                        ` : (signedFileMissing
+                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas TTD Pembina (PDF) belum tersalin di storage server.</span>'
+                            : '')}
 
                         ${hasFinalFile ? `
                             <button type="button" data-admin-file-preview="/admin/proposals/${escapeHtml(p.id)}/file/final" class="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-60">
                                 Lihat Disposisi Final (PDF)
                             </button>
                             <button type="button" data-admin-file-download="/admin/proposals/${escapeHtml(p.id)}/file/final?download=1" data-filename="disposisi-final-${escapeHtml(p.id)}.pdf" class="cursor-pointer rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60">
-                                Unduh Disposisi Final (PDF)
+                                Unduh Disposisi Final
                             </button>
                         ` : (finalFileMissing
-                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas disposisi final (PDF) tidak ditemukan di server — file fisik belum tersalin/terhapus.</span>'
+                            ? '<span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">Berkas disposisi final (PDF) belum tersalin di storage server.</span>'
                             : '')}
                     </div>
                 </div>

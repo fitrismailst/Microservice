@@ -66,7 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/proposals/{proposal}/resubmit', [ProposalController::class, 'resubmit']);
         Route::get('/proposals/{proposal}/download-final', [ProposalController::class, 'downloadFinal']);
         Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'fileOrmawa'])
-            ->whereIn('type', ['proposal', 'final']);
+            ->whereIn('type', ['proposal', 'pembina_signed', 'final']);
     });
 
     // Pembina (Tahap 1)
@@ -74,7 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'indexPembina']);
         Route::get('/proposals/history', [ProposalController::class, 'historyPembina']);
         Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'filePembina'])
-            ->whereIn('type', ['proposal', 'final']);
+            ->whereIn('type', ['proposal', 'pembina_signed', 'final']);
         Route::post('/proposals/{proposal}/review', [ProposalController::class, 'reviewPembina']);
     });
 
@@ -83,7 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/proposals', [ProposalController::class, 'indexDekan']);
         Route::get('/proposals/history', [ProposalController::class, 'historyDekan']);
         Route::get('/proposals/{proposal}/file/{type}', [ProposalController::class, 'fileDekan'])
-            ->whereIn('type', ['proposal', 'final']);
+            ->whereIn('type', ['proposal', 'pembina_signed', 'final']);
         Route::post('/proposals/{proposal}/review', [ProposalController::class, 'reviewDekan']);
     });
 });

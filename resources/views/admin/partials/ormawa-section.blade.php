@@ -54,8 +54,8 @@
 
 <!-- Modal Tambah / Edit Ormawa -->
 <div id="modalOrmawa" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="modalOrmawaTitle">
-    <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-6">
             <div>
                 <h3 id="modalOrmawaTitle" class="text-base font-bold text-slate-900">Tambah Ormawa</h3>
                 <p class="mt-0.5 text-xs text-slate-500">Lengkapi informasi organisasi mahasiswa di bawah ini.</p>

@@ -37,4 +37,9 @@ class SkVerification extends Model
     {
         return $this->belongsTo(User::class, 'nim', 'identifier');
     }
+
+    public function sekretaris(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nim_sekretaris', 'identifier');
+    }
 }

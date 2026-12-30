@@ -37,12 +37,12 @@
                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
             >
                 <option value="">Semua status</option>
-                <option value="submitted">submitted (Menunggu Pembina)</option>
-                <option value="approved_pembina">approved_pembina (Menunggu Dekan)</option>
-                <option value="revision_pembina">revision_pembina (Revisi Pembina)</option>
-                <option value="approved_dekan">approved_dekan (Disetujui Dekan)</option>
-                <option value="revision_dekan">revision_dekan (Revisi Dekan)</option>
-                <option value="rejected">rejected (Ditolak)</option>
+                <option value="submitted">Menunggu Pembina</option>
+                <option value="approved_pembina">Menunggu Dekan</option>
+                <option value="revision_pembina">Revisi Pembina</option>
+                <option value="approved_dekan">Disetujui Dekan</option>
+                <option value="revision_dekan">Revisi Dekan</option>
+                <option value="rejected">Ditolak</option>
             </select>
 
             <label class="sr-only" for="adminProposalsOrmawaFilter">Filter Ormawa</label>

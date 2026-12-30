@@ -33,6 +33,11 @@ class Proposal extends Model
         return $this->belongsTo(Ormawa::class);
     }
 
+    public function pengaju(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nim_pengaju', 'identifier');
+    }
+
     public function approvalLogs(): HasMany
     {
         return $this->hasMany(ApprovalLog::class);

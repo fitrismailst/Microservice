@@ -67,9 +67,15 @@
                 transition: margin-left 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms ease;
             }
             body.sidebar-hidden #appSidebar {
-                margin-left: -15rem;
+                margin-left: -16rem;
                 pointer-events: none;
             }
+        }
+        /* Scrollbar tabel horizontal yang rapi dan ringan */
+        .sipengko-table-wrap {
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
         }
     </style>
 </head>
@@ -93,7 +99,7 @@
         <!-- Sidebar Simpel (Tanpa Logo) -->
         <aside
             id="appSidebar"
-            class="fixed inset-y-0 left-0 z-50 flex w-60 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none"
         >
             <div class="flex h-16 items-center justify-between border-b border-slate-200 px-5">
                 <a href="{{ url('/dashboard') }}" class="block leading-tight">
@@ -103,7 +109,7 @@
                 <button
                     type="button"
                     id="btnCloseSidebar"
-                    class="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 lg:hidden"
+                    class="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 lg:hidden"
                 >
                     Tutup
                 </button>
@@ -119,9 +125,12 @@
                 </nav>
             </div>
 
-            <div class="border-t border-slate-200 px-4 py-3.5">
-                <p id="sidebarIdentityLabel" class="text-[11px] text-slate-400">Identitas</p>
-                <p id="sidebarIdentityValue" class="mt-0.5 truncate font-mono text-xs font-semibold text-slate-700">-</p>
+            <div class="border-t border-slate-200 bg-slate-50/60 px-4 py-3.5">
+                <p id="sidebarUserName" class="truncate text-xs font-bold text-slate-800">Memuat...</p>
+                <p class="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500">
+                    <span id="sidebarIdentityLabel">Identitas</span>:
+                    <span id="sidebarIdentityValue" class="truncate font-mono font-semibold text-slate-700">-</span>
+                </p>
                 <p id="sidebarIdentityProdi" class="mt-0.5 hidden truncate text-[11px] font-medium text-indigo-700"></p>
             </div>
         </aside>
@@ -129,9 +138,9 @@
         <!-- Konten Utama -->
         <div class="flex min-w-0 flex-1 flex-col">
             <!-- Topbar Simpel (Tanpa Logo) -->
-            <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
-                <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-                    <div class="flex min-w-0 items-center gap-3">
+            <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+                <div class="flex h-16 items-center justify-between gap-2.5 px-4 sm:gap-4 sm:px-6 lg:px-8">
+                    <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <button
                             type="button"
                             id="btnOpenSidebar"
@@ -146,23 +155,23 @@
                                 <path stroke-linecap="round" stroke-width="1.8" d="M9 4v16"/>
                             </svg>
                         </button>
-                        <h1 id="pageTitle" class="truncate text-base font-bold text-slate-900 sm:text-lg">
+                        <h1 id="pageTitle" class="truncate text-sm font-bold text-slate-900 sm:text-lg">
                             @yield('page_title', 'Dashboard')
                         </h1>
                     </div>
 
                     <!-- Nama User, Badge Status, & Tombol Logout -->
-                    <div class="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+                    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                         <span
                             id="topbarUserName"
-                            class="max-w-[140px] truncate text-xs font-semibold text-slate-800 sm:max-w-[200px] sm:text-sm"
+                            class="hidden max-w-[160px] truncate text-xs font-semibold text-slate-800 md:inline-block lg:max-w-[220px] lg:text-sm"
                         >
                             Memuat...
                         </span>
 
                         <span
                             id="topbarStatusBadge"
-                            class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200"
+                            class="inline-flex max-w-[140px] items-center truncate rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200 sm:max-w-none sm:text-xs"
                         >
                             Memuat...
                         </span>
@@ -172,7 +181,7 @@
                             <button
                                 type="submit"
                                 id="btnLogout"
-                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
                             >
                                 Logout
                             </button>
@@ -208,13 +217,7 @@
 
         // Deteksi Program Studi Mahasiswa FT UNUJA berdasarkan struktur kode NIM (digit ke-3 s/d ke-5) atau cache SSO
         window.getProdiFromNim = function (nim, fallbackProdi = null) {
-            if (fallbackProdi) return String(fallbackProdi);
             const cleanNim = String(nim ?? '').trim();
-            if (!cleanNim) return null;
-
-            const cached = localStorage.getItem(`sipengko_prodi_${cleanNim}`);
-            if (cached) return cached;
-
             if (/^\d{8,12}$/.test(cleanNim)) {
                 const kodeProdi = cleanNim.slice(2, 5);
                 const prodiMap = {
@@ -226,6 +229,12 @@
                     return prodiMap[kodeProdi];
                 }
             }
+
+            if (fallbackProdi) return String(fallbackProdi);
+            if (!cleanNim) return null;
+
+            const cached = localStorage.getItem(`sipengko_prodi_${cleanNim}`);
+            if (cached) return cached;
 
             return null;
         };
@@ -547,7 +556,7 @@
             };
 
             const cls = tones[tone] || tones.slate;
-            badge.className = `inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${cls}`;
+            badge.className = `inline-flex max-w-[140px] items-center truncate rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset sm:max-w-none sm:text-xs ${cls}`;
             badge.textContent = label;
         };
 
@@ -561,17 +570,17 @@
             if (user.user_type === 'mahasiswa' && !user.is_pengurus) {
                 heading.textContent = 'Menu Mahasiswa';
                 items = [
-                    { href: '#section-status', label: 'Dashboard', active: true },
-                    { href: '#section-form-sk', label: 'Pengajuan SK Pengurus' },
-                    { href: '#section-riwayat-sk-mhs', label: 'Riwayat Status SK' },
+                    { href: '#section-status', label: 'Dashboard', mahasiswaTab: 'dashboard', active: true },
+                    { href: '#section-form-sk', label: 'Pengajuan SK Pengurus', mahasiswaTab: 'form-sk' },
+                    { href: '#section-riwayat-sk-mhs', label: 'Riwayat Status SK', mahasiswaTab: 'riwayat-sk-mhs' },
                 ];
             } else if (user.user_type === 'mahasiswa' && user.is_pengurus) {
                 heading.textContent = 'Pengurus Ormawa';
                 items = [
-                    { href: '#section-status', label: 'Ringkasan Ormawa', active: true },
-                    { href: '#section-form-proposal', label: 'Ajukan Proposal' },
-                    { href: '#section-daftar-proposal', label: 'Daftar Proposal' },
-                    { href: '#section-riwayat-sk', label: 'Status SK Pengurus' },
+                    { href: '#section-status', label: 'Ringkasan Ormawa', mahasiswaTab: 'ringkasan', active: true },
+                    { href: '#section-form-proposal', label: 'Ajukan Proposal', mahasiswaTab: 'form-proposal' },
+                    { href: '#section-daftar-proposal', label: 'Daftar Proposal', mahasiswaTab: 'daftar-proposal' },
+                    { href: '#section-riwayat-sk', label: 'Status SK Pengurus', mahasiswaTab: 'riwayat-sk' },
                 ];
             } else {
                 const roles = Array.isArray(user.roles) ? user.roles.map((role) => String(role).toLowerCase()) : [];
@@ -633,12 +642,14 @@
 
             nav.innerHTML = items.map((item) => {
                 const cls = item.active
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold'
+                    ? 'bg-indigo-50 text-indigo-700 font-semibold ring-1 ring-inset ring-indigo-600/15'
                     : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900';
                 const tabAttr = item.adminTab
                     ? ` data-admin-tab="${escapeHtml(item.adminTab)}"`
-                    : (item.staffTab ? ` data-staff-tab="${escapeHtml(item.staffTab)}"` : '');
-                return `<a href="${item.href}" data-nav-link${tabAttr} class="block rounded-xl px-3 py-2 text-sm transition ${cls}">${escapeHtml(item.label)}</a>`;
+                    : (item.staffTab
+                        ? ` data-staff-tab="${escapeHtml(item.staffTab)}"`
+                        : (item.mahasiswaTab ? ` data-mahasiswa-tab="${escapeHtml(item.mahasiswaTab)}"` : ''));
+                return `<a href="${item.href}" data-nav-link${tabAttr} class="block rounded-xl px-3.5 py-2.5 text-sm transition ${cls}">${escapeHtml(item.label)}</a>`;
             }).join('');
 
             window.animateViewEnter = function (element) {
@@ -652,10 +663,10 @@
                 nav.querySelectorAll('[data-nav-link]').forEach((el) => {
                     const isMatch = typeof matcher === 'function'
                         ? matcher(el)
-                        : (el.dataset.adminTab === matcher || el.dataset.staffTab === matcher);
+                        : (el.dataset.adminTab === matcher || el.dataset.staffTab === matcher || el.dataset.mahasiswaTab === matcher);
                     el.className = isMatch
-                        ? 'block rounded-xl bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-700 transition'
-                        : 'block rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
+                        ? 'block rounded-xl bg-indigo-50 px-3.5 py-2.5 text-sm font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/15 transition'
+                        : 'block rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900';
                 });
             };
 
@@ -670,6 +681,12 @@
                     if (link.dataset.staffTab && typeof window.activateStaffView === 'function') {
                         e.preventDefault();
                         window.activateStaffView(link.dataset.staffTab);
+                        window.closeMobileSidebar?.();
+                        return;
+                    }
+                    if (link.dataset.mahasiswaTab && typeof window.activateMahasiswaView === 'function') {
+                        e.preventDefault();
+                        window.activateMahasiswaView(link.dataset.mahasiswaTab);
                         window.closeMobileSidebar?.();
                         return;
                     }
@@ -698,12 +715,17 @@
             if (!res.ok || !res.data?.data) return null;
 
             const user = res.data.data;
-            document.getElementById('topbarUserName').textContent = user.nama || 'Pengguna';
+            const displayName = user.nama || 'Pengguna';
+            document.getElementById('topbarUserName').textContent = displayName;
+            const sidebarUserNameEl = document.getElementById('sidebarUserName');
+            if (sidebarUserNameEl) {
+                sidebarUserNameEl.textContent = displayName;
+            }
 
             const sidebarProdiEl = document.getElementById('sidebarIdentityProdi');
 
             if (user.user_type === 'mahasiswa') {
-                document.getElementById('sidebarIdentityLabel').textContent = 'NIM Mahasiswa';
+                document.getElementById('sidebarIdentityLabel').textContent = 'NIM';
                 document.getElementById('sidebarIdentityValue').textContent = user.nim;
                 const prodi = window.getProdiFromNim(user.nim, user.prodi);
                 if (sidebarProdiEl) {
@@ -725,7 +747,8 @@
                 document.getElementById('sidebarIdentityLabel').textContent = 'ID Staff';
                 document.getElementById('sidebarIdentityValue').textContent = user.id_penduduk;
                 if (sidebarProdiEl) {
-                    sidebarProdiEl.classList.add('hidden');
+                    sidebarProdiEl.textContent = roles ? `Role: ${roles}` : '';
+                    sidebarProdiEl.classList.toggle('hidden', !roles);
                 }
                 window.setTopbarBadge(`Staf • ${roles || 'Aktif'}`, 'indigo');
             }

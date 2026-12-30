@@ -13,24 +13,24 @@
     <div id="dashboardReady" class="hidden space-y-6">
 
         <!-- 1. Kartu Status Akun -->
-        <section id="section-status" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                <div>
+        <section id="section-status" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div class="min-w-0">
                     <p id="roleSubLabel" class="text-xs font-semibold tracking-wider text-indigo-700 uppercase">
                         Akun Mahasiswa
                     </p>
-                    <h2 id="namaUser" class="mt-1 text-xl font-bold text-slate-900">Halo, Pengguna</h2>
-                    <p id="statusUser" class="mt-1 text-sm text-slate-600"></p>
+                    <h2 id="namaUser" class="mt-1 truncate text-lg font-bold text-slate-900 sm:text-xl">Halo, Pengguna</h2>
+                    <p id="statusUser" class="mt-1 text-xs text-slate-600 sm:text-sm"></p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2">
                         <p id="metaLabel" class="text-[11px] text-slate-500">NIM</p>
-                        <p id="metaValue" class="font-mono text-sm font-semibold text-slate-800">-</p>
+                        <p id="metaValue" class="font-mono text-xs font-semibold text-slate-800 sm:text-sm">-</p>
                     </div>
-                    <div id="prodiBox" class="hidden rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-2.5">
+                    <div id="prodiBox" class="hidden rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-2">
                         <p class="text-[11px] text-indigo-600">Program Studi</p>
-                        <p id="prodiValue" class="text-sm font-semibold text-indigo-900">-</p>
+                        <p id="prodiValue" class="text-xs font-semibold text-indigo-900 sm:text-sm">-</p>
                     </div>
                     <button
                         type="button"
@@ -55,19 +55,64 @@
                 <p id="calloutDesc" class="mt-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
                     Untuk mengajukan dan melaksanakan kegiatan Ormawa, wajib melakukan pendaftaran kepengurusan terlebih dahulu dengan mengunggah dokumen <strong>SK Pengurus (PDF)</strong> melalui formulir di bawah ini. Pendaftaran <strong>hanya diperbolehkan bagi Ketua Umum (Ketum) dan Sekretaris</strong> saja. Apabila pendaftar bukan Ketua Umum atau Sekretaris, atau data tidak sesuai dengan SK, maka pengajuan akan <strong>ditolak oleh pihak yang berwenang</strong>.
                 </p>
+
+                <!-- Alur Singkat Aktivasi Kepengurusan -->
+                <div class="mt-4 grid gap-2.5 sm:grid-cols-3">
+                    <div class="rounded-lg border border-slate-200/90 bg-white/90 px-3 py-2.5">
+                        <p class="text-[11px] font-bold text-indigo-700">1. Unggah SK Pengurus</p>
+                        <p class="mt-0.5 text-[11px] text-slate-600">Pilih Ormawa sesuai Prodi, isi periode &amp; NIM Sekretaris, lalu unggah PDF SK.</p>
+                    </div>
+                    <div class="rounded-lg border border-slate-200/90 bg-white/90 px-3 py-2.5">
+                        <p class="text-[11px] font-bold text-indigo-700">2. Verifikasi Admin FT</p>
+                        <p class="mt-0.5 text-[11px] text-slate-600">Admin Kemahasiswaan memeriksa kesesuaian dokumen SK &amp; identitas pengurus.</p>
+                    </div>
+                    <div class="rounded-lg border border-slate-200/90 bg-white/90 px-3 py-2.5">
+                        <p class="text-[11px] font-bold text-indigo-700">3. Ajukan Proposal</p>
+                        <p class="mt-0.5 text-[11px] text-slate-600">Setelah SK disetujui, menu pengajuan proposal ke Pembina &amp; Dekan aktif otomatis.</p>
+                    </div>
+                </div>
+
+                <!-- Pintasan Menu Mahasiswa Biasa -->
+                <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                    <button
+                        type="button"
+                        data-jump-mahasiswa-tab="form-sk"
+                        class="cursor-pointer rounded-xl bg-indigo-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800"
+                    >
+                        Ajukan SK Pengurus &rarr;
+                    </button>
+                    <button
+                        type="button"
+                        data-jump-mahasiswa-tab="riwayat-sk-mhs"
+                        class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700"
+                    >
+                        Lihat Riwayat Status SK
+                    </button>
+                </div>
             </div>
         </section>
 
-        <!-- 2. Area Mahasiswa Biasa: Form Pengajuan SK + Riwayat Status SK -->
-        <div id="mahasiswaBiasaSection" class="hidden grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- 2. Area Mahasiswa Biasa: Setiap Menu Tampil Terpisah (Tidak Bertumpuk) -->
+        <div id="mahasiswaBiasaSection" class="hidden space-y-6">
 
             <!-- Form Pengajuan SK Pengurus (POST /api/sk/submit) -->
-            <section id="section-form-sk" class="lg:col-span-5">
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                    <h3 class="text-base font-bold text-slate-900">Pengajuan SK Pengurus</h3>
-                    <p class="mt-1 text-xs text-slate-500">
-                        Pilih Ormawa, isi periode kepengurusan, dan unggah file SK berformat PDF (maks. 2 MB).
-                    </p>
+            <section id="section-form-sk" class="hidden">
+                <div class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Pengajuan SK Pengurus</h3>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Pilih Ormawa, isi periode kepengurusan, NIM Sekretaris, dan unggah file SK berformat PDF (maks. 2 MB).
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            data-jump-mahasiswa-tab="riwayat-sk-mhs"
+                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700"
+                        >
+                            Riwayat SK &rarr;
+                        </button>
+                    </div>
 
                     <div
                         id="pendingLockBox"
@@ -110,31 +155,33 @@
                             <p id="ormawaFilterHint" class="mt-1 hidden text-[11px] text-indigo-700"></p>
                         </div>
 
-                        <div>
-                            <label for="periode" class="block text-sm font-medium text-slate-700">Periode Kepengurusan</label>
-                            <input
-                                type="text"
-                                id="periode"
-                                name="periode"
-                                maxlength="20"
-                                required
-                                placeholder="Contoh: 2025/2026"
-                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15 disabled:bg-slate-100 disabled:text-slate-500"
-                            >
-                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="periode" class="block text-sm font-medium text-slate-700">Periode Kepengurusan</label>
+                                <input
+                                    type="text"
+                                    id="periode"
+                                    name="periode"
+                                    maxlength="20"
+                                    required
+                                    placeholder="Contoh: 2025/2026"
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15 disabled:bg-slate-100 disabled:text-slate-500"
+                                >
+                            </div>
 
-                        <div>
-                            <label for="nim_sekretaris" class="block text-sm font-medium text-slate-700">NIM Sekretaris</label>
-                            <input
-                                type="text"
-                                id="nim_sekretaris"
-                                name="nim_sekretaris"
-                                maxlength="30"
-                                required
-                                placeholder="Contoh: 2321500008"
-                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15 disabled:bg-slate-100 disabled:text-slate-500"
-                            >
-                            <p class="mt-1 text-[11px] text-slate-500">Masukkan NIM Sekretaris Ormawa yang tercantum pada dokumen SK.</p>
+                            <div>
+                                <label for="nim_sekretaris" class="block text-sm font-medium text-slate-700">NIM Sekretaris</label>
+                                <input
+                                    type="text"
+                                    id="nim_sekretaris"
+                                    name="nim_sekretaris"
+                                    maxlength="30"
+                                    required
+                                    placeholder="Contoh: 2321500008"
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15 disabled:bg-slate-100 disabled:text-slate-500"
+                                >
+                                <p class="mt-1 text-[11px] text-slate-500">NIM Sekretaris sesuai dokumen SK.</p>
+                            </div>
                         </div>
 
                         <div>
@@ -173,20 +220,29 @@
             </section>
 
             <!-- Riwayat & Status Pengajuan SK (GET /api/sk/my-status) -->
-            <section id="section-riwayat-sk-mhs" class="lg:col-span-7">
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                    <div class="flex items-center justify-between gap-3">
+            <section id="section-riwayat-sk-mhs" class="hidden">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
-                            <h3 class="text-base font-bold text-slate-900">Status Pengajuan SK</h3>
-                            <p class="mt-0.5 text-xs text-slate-500">Riwayat verifikasi SK beserta catatan Admin</p>
+                            <h3 class="text-base font-bold text-slate-900">Riwayat Status Pengajuan SK</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Pantau status verifikasi SK beserta catatan dari Admin Fakultas.</p>
                         </div>
-                        <button
-                            type="button"
-                            id="btnRefreshSk"
-                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            Muat Ulang
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                data-jump-mahasiswa-tab="form-sk"
+                                class="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-800"
+                            >
+                                + Ajukan SK
+                            </button>
+                            <button
+                                type="button"
+                                id="btnRefreshSk"
+                                class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                Muat Ulang
+                            </button>
+                        </div>
                     </div>
 
                     <div id="skHistoryContainer" class="mt-5">
@@ -196,153 +252,196 @@
             </section>
         </div>
 
-        <!-- 3. Area Pengurus Ormawa Aktif: Statistik + Form Proposal + Daftar Proposal + Riwayat SK -->
+        <!-- 3. Area Pengurus Ormawa Aktif: Setiap Menu Tampil Terpisah (Tidak Bertumpuk) -->
         <div id="pengurusSection" class="hidden space-y-6">
-            <!-- Statistik Proposal Ormawa -->
-            <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Total Proposal</p>
-                    <p id="ormawaStatTotal" class="mt-3 text-3xl font-bold text-slate-900">-</p>
-                </article>
-                <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Diproses</p>
-                    <p id="ormawaStatProcess" class="mt-3 text-3xl font-bold text-amber-700">-</p>
-                </article>
-                <article class="rounded-2xl border border-rose-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold tracking-wide text-rose-700 uppercase">Perlu Revisi</p>
-                    <p id="ormawaStatRevision" class="mt-3 text-3xl font-bold text-rose-700">-</p>
-                </article>
-                <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
-                    <p class="text-xs font-semibold tracking-wide text-emerald-700 uppercase">Disetujui Dekan</p>
-                    <p id="ormawaStatApproved" class="mt-3 text-3xl font-bold text-emerald-700">-</p>
-                </article>
+            <!-- Statistik Proposal Ormawa (Tampil di Ringkasan Ormawa) -->
+            <section id="section-ormawa-stats" class="hidden space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                        <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Total Proposal</p>
+                        <p id="ormawaStatTotal" class="mt-3 text-3xl font-bold text-slate-900">-</p>
+                        <button type="button" data-jump-mahasiswa-tab="daftar-proposal" data-jump-ormawa-status="" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Lihat Daftar Proposal &rarr;</button>
+                    </article>
+                    <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-2xs">
+                        <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Diproses</p>
+                        <p id="ormawaStatProcess" class="mt-3 text-3xl font-bold text-amber-700">-</p>
+                        <button type="button" data-jump-mahasiswa-tab="daftar-proposal" data-jump-ormawa-status="submitted" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Lihat Menunggu Pembina &rarr;</button>
+                    </article>
+                    <article class="rounded-2xl border border-rose-200 bg-white p-5 shadow-2xs">
+                        <p class="text-xs font-semibold tracking-wide text-rose-700 uppercase">Perlu Revisi</p>
+                        <p id="ormawaStatRevision" class="mt-3 text-3xl font-bold text-rose-700">-</p>
+                        <button type="button" data-jump-mahasiswa-tab="daftar-proposal" data-jump-ormawa-status="revision_pembina" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Tindak Lanjuti Revisi &rarr;</button>
+                    </article>
+                    <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
+                        <p class="text-xs font-semibold tracking-wide text-emerald-700 uppercase">Disetujui Dekan</p>
+                        <p id="ormawaStatApproved" class="mt-3 text-3xl font-bold text-emerald-700">-</p>
+                        <button type="button" data-jump-mahasiswa-tab="daftar-proposal" data-jump-ormawa-status="approved_dekan" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Lihat Berkas Final &rarr;</button>
+                    </article>
+                </div>
+
+                <!-- Aksi Cepat Pengurus Ormawa -->
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xs">
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Kelola Kegiatan Ormawa</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Pilih menu di sidebar atau gunakan pintasan cepat di samping untuk mengajukan atau memantau proposal.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-jump-mahasiswa-tab="form-proposal" class="cursor-pointer rounded-xl bg-indigo-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800">
+                            + Ajukan Proposal Baru
+                        </button>
+                        <button type="button" data-jump-mahasiswa-tab="daftar-proposal" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">
+                            Daftar Proposal
+                        </button>
+                        <button type="button" data-jump-mahasiswa-tab="riwayat-sk" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">
+                            Status SK Pengurus
+                        </button>
+                    </div>
+                </div>
             </section>
 
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <!-- Form Pengajuan Proposal Baru (POST /api/ormawa/proposals) -->
-                <section id="section-form-proposal" class="lg:col-span-5">
-                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                        <h3 class="text-base font-bold text-slate-900">Ajukan Proposal Kegiatan</h3>
-                        <p class="mt-1 text-xs text-slate-500">
-                            Proposal akan dikirim ke Pembina (Tahap 1), lalu diteruskan ke Dekan (Tahap 2).
-                        </p>
-
-                        <div
-                            id="proposalSuccessBox"
-                            role="status"
-                            class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
-                        ></div>
-
-                        <div
-                            id="proposalErrorBox"
-                            role="alert"
-                            class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
-                        ></div>
-
-                        <form
-                            id="formProposalSubmit"
-                            action="{{ url('/api/ormawa/proposals') }}"
-                            method="POST"
-                            enctype="multipart/form-data"
-                            class="mt-5 space-y-4"
+            <!-- Form Pengajuan Proposal Baru (POST /api/ormawa/proposals) -->
+            <section id="section-form-proposal" class="hidden">
+                <div class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Ajukan Proposal Kegiatan</h3>
+                            <p class="mt-1 text-xs text-slate-500">
+                                Proposal akan dikirim ke Pembina (Tahap 1), lalu diteruskan ke Dekan (Tahap 2).
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            data-jump-mahasiswa-tab="daftar-proposal"
+                            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700"
                         >
-                            @csrf
-
-                            <div>
-                                <label for="judul_kegiatan" class="block text-sm font-medium text-slate-700">Judul Kegiatan</label>
-                                <input
-                                    type="text"
-                                    id="judul_kegiatan"
-                                    name="judul_kegiatan"
-                                    maxlength="200"
-                                    required
-                                    placeholder="Contoh: Seminar Nasional Teknologi 2026"
-                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
-                                >
-                            </div>
-
-                            <div>
-                                <label for="deskripsi" class="block text-sm font-medium text-slate-700">Deskripsi Singkat</label>
-                                <textarea
-                                    id="deskripsi"
-                                    name="deskripsi"
-                                    rows="3"
-                                    required
-                                    placeholder="Jelaskan tujuan, sasaran peserta, dan gambaran kegiatan..."
-                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
-                                ></textarea>
-                            </div>
-
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <div>
-                                    <label for="tanggal_pelaksanaan" class="block text-sm font-medium text-slate-700">Tanggal Pelaksanaan</label>
-                                    <input
-                                        type="date"
-                                        id="tanggal_pelaksanaan"
-                                        name="tanggal_pelaksanaan"
-                                        required
-                                        class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
-                                    >
-                                </div>
-
-                                <div>
-                                    <label for="anggaran" class="block text-sm font-medium text-slate-700">Anggaran (Rp)</label>
-                                    <input
-                                        type="number"
-                                        id="anggaran"
-                                        name="anggaran"
-                                        min="0"
-                                        step="1"
-                                        required
-                                        placeholder="1500000"
-                                        class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
-                                    >
-                                    <p id="anggaranPreview" class="mt-1 text-[11px] font-medium text-indigo-700">Rp 0</p>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label for="file_proposal" class="block text-sm font-medium text-slate-700">File Proposal (PDF)</label>
-                                <label
-                                    for="file_proposal"
-                                    class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center transition hover:border-indigo-600 hover:bg-indigo-50/40"
-                                >
-                                    <span id="proposalFileName" class="text-xs font-semibold text-slate-700">
-                                        Pilih dokumen PDF Proposal
-                                    </span>
-                                    <span id="proposalFileMeta" class="mt-1 text-[11px] text-slate-500">
-                                        Format .pdf, maksimal 5 MB
-                                    </span>
-                                    <input
-                                        type="file"
-                                        id="file_proposal"
-                                        name="file_proposal"
-                                        accept="application/pdf,.pdf"
-                                        required
-                                        class="sr-only"
-                                    >
-                                </label>
-                            </div>
-
-                            <button
-                                type="submit"
-                                id="btnSubmitProposal"
-                                class="w-full cursor-pointer rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                Ajukan Proposal ke Pembina
-                            </button>
-                        </form>
+                            Daftar Proposal &rarr;
+                        </button>
                     </div>
-                </section>
 
-                <!-- Daftar Proposal Ormawa (GET /api/ormawa/proposals) -->
-                <section id="section-daftar-proposal" class="lg:col-span-7">
-                    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div
+                        id="proposalSuccessBox"
+                        role="status"
+                        class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800"
+                    ></div>
+
+                    <div
+                        id="proposalErrorBox"
+                        role="alert"
+                        class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-700"
+                    ></div>
+
+                    <form
+                        id="formProposalSubmit"
+                        action="{{ url('/api/ormawa/proposals') }}"
+                        method="POST"
+                        enctype="multipart/form-data"
+                        class="mt-5 space-y-4"
+                    >
+                        @csrf
+
+                        <div>
+                            <label for="judul_kegiatan" class="block text-sm font-medium text-slate-700">Judul Kegiatan</label>
+                            <input
+                                type="text"
+                                id="judul_kegiatan"
+                                name="judul_kegiatan"
+                                maxlength="200"
+                                required
+                                placeholder="Contoh: Seminar Nasional Teknologi 2026"
+                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="deskripsi" class="block text-sm font-medium text-slate-700">Deskripsi Singkat</label>
+                            <textarea
+                                id="deskripsi"
+                                name="deskripsi"
+                                rows="3"
+                                required
+                                placeholder="Jelaskan tujuan, sasaran peserta, dan gambaran kegiatan..."
+                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                            ></textarea>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
                             <div>
-                                <h3 class="text-base font-bold text-slate-900">Daftar Proposal Ormawa</h3>
-                                <p class="mt-0.5 text-xs text-slate-500">Pantau status persetujuan, unggah revisi, atau unduh berkas final BAUAK.</p>
+                                <label for="tanggal_pelaksanaan" class="block text-sm font-medium text-slate-700">Tanggal Pelaksanaan</label>
+                                <input
+                                    type="date"
+                                    id="tanggal_pelaksanaan"
+                                    name="tanggal_pelaksanaan"
+                                    required
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                >
                             </div>
+
+                            <div>
+                                <label for="anggaran" class="block text-sm font-medium text-slate-700">Anggaran (Rp)</label>
+                                <input
+                                    type="number"
+                                    id="anggaran"
+                                    name="anggaran"
+                                    min="0"
+                                    step="1"
+                                    required
+                                    placeholder="1500000"
+                                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-indigo-700 focus:ring-2 focus:ring-indigo-700/15"
+                                >
+                                <p id="anggaranPreview" class="mt-1 text-[11px] font-medium text-indigo-700">Rp 0</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="file_proposal" class="block text-sm font-medium text-slate-700">File Proposal (PDF)</label>
+                            <label
+                                for="file_proposal"
+                                class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center transition hover:border-indigo-600 hover:bg-indigo-50/40"
+                            >
+                                <span id="proposalFileName" class="text-xs font-semibold text-slate-700">
+                                    Pilih dokumen PDF Proposal
+                                </span>
+                                <span id="proposalFileMeta" class="mt-1 text-[11px] text-slate-500">
+                                    Format .pdf, maksimal 5 MB
+                                </span>
+                                <input
+                                    type="file"
+                                    id="file_proposal"
+                                    name="file_proposal"
+                                    accept="application/pdf,.pdf"
+                                    required
+                                    class="sr-only"
+                                >
+                            </label>
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="btnSubmitProposal"
+                            class="w-full cursor-pointer rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            Ajukan Proposal ke Pembina
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Daftar Proposal Ormawa (GET /api/ormawa/proposals) -->
+            <section id="section-daftar-proposal" class="hidden">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Daftar Proposal Ormawa</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Pantau status persetujuan, unggah revisi, atau unduh berkas final BAUAK.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                data-jump-mahasiswa-tab="form-proposal"
+                                class="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-800"
+                            >
+                                + Ajukan Proposal
+                            </button>
                             <button
                                 type="button"
                                 id="btnRefreshOrmawaProposals"
@@ -351,42 +450,48 @@
                                 Muat Ulang
                             </button>
                         </div>
-
-                        <p id="ormawaProposalActionMsg" role="status" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs"></p>
-
-                        <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
-                            <label class="sr-only" for="ormawaProposalSearch">Cari proposal</label>
-                            <input
-                                id="ormawaProposalSearch"
-                                type="search"
-                                placeholder="Cari judul kegiatan..."
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15 sm:text-sm"
-                            >
-                            <label class="sr-only" for="ormawaProposalFilter">Filter status proposal</label>
-                            <select
-                                id="ormawaProposalFilter"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15 sm:text-sm"
-                            >
-                                <option value="">Semua status</option>
-                                <option value="submitted">Menunggu Pembina</option>
-                                <option value="revision_pembina">Revisi Pembina</option>
-                                <option value="approved_pembina">Menunggu Dekan</option>
-                                <option value="revision_dekan">Revisi Dekan</option>
-                                <option value="approved_dekan">Disetujui Dekan</option>
-                                <option value="rejected">Ditolak</option>
-                            </select>
-                        </div>
-
-                        <div id="ormawaProposalsContainer" class="mt-5">
-                            <p class="py-6 text-center text-xs text-slate-500">Memuat daftar proposal...</p>
-                        </div>
                     </div>
-                </section>
-            </div>
+
+                    <p id="ormawaProposalActionMsg" role="status" class="mt-4 hidden rounded-xl border px-4 py-3 text-xs"></p>
+
+                    <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem_auto]">
+                        <label class="sr-only" for="ormawaProposalSearch">Cari proposal</label>
+                        <input
+                            id="ormawaProposalSearch"
+                            type="search"
+                            placeholder="Cari judul kegiatan..."
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15 sm:text-sm"
+                        >
+                        <label class="sr-only" for="ormawaProposalFilter">Filter status proposal</label>
+                        <select
+                            id="ormawaProposalFilter"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15 sm:text-sm"
+                        >
+                            <option value="">Semua status</option>
+                            <option value="submitted">Menunggu Pembina</option>
+                            <option value="revision_pembina">Revisi Pembina</option>
+                            <option value="approved_pembina">Menunggu Dekan</option>
+                            <option value="revision_dekan">Revisi Dekan</option>
+                            <option value="approved_dekan">Disetujui Dekan</option>
+                            <option value="rejected">Ditolak</option>
+                        </select>
+                        <p id="ormawaProposalResultCount" class="self-center text-xs whitespace-nowrap text-slate-500"></p>
+                    </div>
+
+                    <div id="ormawaProposalsContainer" class="mt-5">
+                        <p class="py-6 text-center text-xs text-slate-500">Memuat daftar proposal...</p>
+                    </div>
+                </div>
+            </section>
 
             <!-- Riwayat SK Kepengurusan -->
-            <section id="section-riwayat-sk" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                <h3 class="text-base font-bold text-slate-900">Riwayat SK Kepengurusan</h3>
+            <section id="section-riwayat-sk" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Status SK Kepengurusan</h3>
+                        <p class="mt-0.5 text-xs text-slate-500">Dokumen SK Pengurus aktif dan riwayat verifikasi Admin Fakultas.</p>
+                    </div>
+                </div>
                 <div id="pengurusSkContainer" class="mt-4"></div>
             </section>
         </div>
@@ -401,18 +506,22 @@
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                     <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Total Pengajuan SK</p>
                     <p id="adminSkTotal" class="mt-3 text-3xl font-bold text-slate-900">-</p>
+                    <button type="button" data-jump-admin-tab="verifikasi-sk" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Lihat Semua SK &rarr;</button>
                 </article>
                 <article class="rounded-2xl border border-amber-200 bg-white p-5 shadow-2xs">
                     <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">SK Menunggu Verifikasi</p>
                     <p id="adminSkPending" class="mt-3 text-3xl font-bold text-amber-700">-</p>
+                    <button type="button" data-jump-admin-tab="verifikasi-sk" data-jump-sk-status="pending" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Verifikasi Sekarang &rarr;</button>
                 </article>
                 <article class="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
                     <p class="text-xs font-semibold tracking-wide text-emerald-700 uppercase">SK Aktif (Approved)</p>
                     <p id="adminSkActive" class="mt-3 text-3xl font-bold text-emerald-700">-</p>
+                    <button type="button" data-jump-admin-tab="verifikasi-sk" data-jump-sk-status="approved" class="mt-3 cursor-pointer text-xs font-semibold text-indigo-700 hover:underline">Lihat SK Aktif &rarr;</button>
                 </article>
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                     <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">SK Ditolak / Dicabut</p>
                     <p id="adminSkInactive" class="mt-3 text-3xl font-bold text-slate-700">-</p>
+                    <span class="mt-3 inline-block text-xs text-slate-400">Riwayat nonaktif</span>
                 </article>
             </div>
 
@@ -456,12 +565,12 @@
             </div>
             <div class="px-5 py-4 sm:px-6">
                 <p id="adminSkMessage" role="status" class="mb-4 hidden rounded-xl border px-4 py-3 text-sm"></p>
-                <div class="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto]">
+                <div class="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem_auto]">
                     <label class="sr-only" for="adminSkSearch">Cari SK</label>
                     <input
                         id="adminSkSearch"
                         type="search"
-                        placeholder="Cari nama, NIM, Ormawa, atau periode..."
+                        placeholder="Cari nama, NIM pengaju/sekretaris, Ormawa, atau periode..."
                         class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
                     >
                     <label class="sr-only" for="adminSkStatusFilter">Filter status SK</label>
@@ -470,12 +579,12 @@
                         class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
                     >
                         <option value="">Semua status</option>
-                        <option value="pending">pending</option>
-                        <option value="approved">approved</option>
-                        <option value="rejected">rejected</option>
-                        <option value="revoked">revoked</option>
+                        <option value="pending">Pending (Menunggu)</option>
+                        <option value="approved">Approved (Disetujui)</option>
+                        <option value="rejected">Rejected (Ditolak)</option>
+                        <option value="revoked">Revoked (Dicabut)</option>
                     </select>
-                    <p id="adminSkResultCount" class="self-center text-xs text-slate-500"></p>
+                    <p id="adminSkResultCount" class="self-center text-xs whitespace-nowrap text-slate-500"></p>
                 </div>
                 <div id="adminSkList" class="overflow-x-auto">
                     <p class="py-8 text-center text-sm text-slate-500">Memuat daftar SK...</p>
@@ -490,31 +599,37 @@
         <!-- 4E. Ringkasan Informasi Akun khusus Staf (Pembina / Dekan) agar berbeda dengan halaman Review Proposal -->
         <section id="section-staff-account-overview" class="hidden space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
-                <article id="staffOverviewPembinaCard" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                <article id="staffOverviewPembinaCard" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Pembina Ormawa (Tahap 1)</p>
-                            <p class="mt-2 text-2xl font-bold text-slate-900"><span id="staffOverviewPembinaQueue">0</span> <span class="text-sm font-medium text-slate-500">antrian</span></p>
-                            <p class="mt-1 text-xs text-slate-500">Total riwayat review: <strong id="staffOverviewPembinaHistory" class="text-slate-700">0</strong> proposal</p>
+                            <p class="text-xs font-semibold tracking-wide text-amber-700 uppercase">Pembina Ormawa &bull; Tahap 1</p>
+                            <p class="mt-2 text-3xl font-bold text-slate-900"><span id="staffOverviewPembinaQueue">0</span> <span class="text-sm font-medium text-slate-500">proposal menunggu review</span></p>
+                            <p class="mt-1 text-xs text-slate-500">Total riwayat telah direview: <strong id="staffOverviewPembinaHistory" class="text-slate-800">0</strong> proposal</p>
                         </div>
                     </div>
+                    <p class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+                        Tugas Tahap 1: Meninjau kelayakan proposal dari Ormawa binaan, memberikan catatan revisi/penolakan, atau menyetujui dengan mengunggah berkas PDF bertanda tangan Pembina untuk diteruskan ke Dekan.
+                    </p>
                     <div class="mt-4 flex flex-wrap gap-2">
                         <button type="button" data-jump-staff-tab="pembina-review" class="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800">Buka Review Proposal</button>
-                        <button type="button" data-jump-staff-tab="pembina-history" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Lihat Riwayat</button>
+                        <button type="button" data-jump-staff-tab="pembina-history" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Lihat Riwayat Review</button>
                     </div>
                 </article>
 
-                <article id="staffOverviewDekanCard" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                <article id="staffOverviewDekanCard" class="hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs sm:p-6">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <p class="text-xs font-semibold tracking-wide text-indigo-700 uppercase">Dekan Fakultas (Tahap 2)</p>
-                            <p class="mt-2 text-2xl font-bold text-slate-900"><span id="staffOverviewDekanQueue">0</span> <span class="text-sm font-medium text-slate-500">antrian</span></p>
-                            <p class="mt-1 text-xs text-slate-500">Total riwayat review: <strong id="staffOverviewDekanHistory" class="text-slate-700">0</strong> proposal</p>
+                            <p class="text-xs font-semibold tracking-wide text-indigo-700 uppercase">Dekan Fakultas &bull; Tahap 2</p>
+                            <p class="mt-2 text-3xl font-bold text-slate-900"><span id="staffOverviewDekanQueue">0</span> <span class="text-sm font-medium text-slate-500">proposal menunggu review</span></p>
+                            <p class="mt-1 text-xs text-slate-500">Total riwayat telah direview: <strong id="staffOverviewDekanHistory" class="text-slate-800">0</strong> proposal</p>
                         </div>
                     </div>
+                    <p class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+                        Tugas Tahap 2: Meninjau proposal yang telah disetujui Pembina beserta dokumen bertanda tangan Pembina, lalu menerbitkan berkas PDF Disposisi Final untuk pencairan/pelaksanaan BAUAK.
+                    </p>
                     <div class="mt-4 flex flex-wrap gap-2">
                         <button type="button" data-jump-staff-tab="dekan-review" class="cursor-pointer rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800">Buka Review Proposal</button>
-                        <button type="button" data-jump-staff-tab="dekan-history" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Lihat Riwayat</button>
+                        <button type="button" data-jump-staff-tab="dekan-history" class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700">Lihat Riwayat Review</button>
                     </div>
                 </article>
             </div>
@@ -769,6 +884,7 @@
             ormawaProposalActionMsg: document.getElementById('ormawaProposalActionMsg'),
             ormawaProposalSearch: document.getElementById('ormawaProposalSearch'),
             ormawaProposalFilter: document.getElementById('ormawaProposalFilter'),
+            ormawaProposalResultCount: document.getElementById('ormawaProposalResultCount'),
             ormawaProposalsContainer: document.getElementById('ormawaProposalsContainer'),
 
             // Admin
@@ -981,7 +1097,13 @@
                         const namaOrmawa = sk.ormawa?.nama_ormawa || `Ormawa #${sk.ormawa_id}`;
                         const singkatan = sk.ormawa?.singkatan ? ` (${sk.ormawa.singkatan})` : '';
                         const catatan = sk.catatan_admin
-                            ? `<p class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700"><span class="font-semibold text-slate-900">Catatan Admin:</span> ${escapeHtml(sk.catatan_admin)}</p>`
+                            ? `<p class="mt-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"><span class="font-semibold text-slate-900">Catatan Admin:</span> ${escapeHtml(sk.catatan_admin)}</p>`
+                            : '';
+                        const sekretarisMeta = sk.nim_sekretaris
+                            ? `<p class="mt-1 text-xs text-slate-500">NIM Pengaju: <span class="font-mono font-medium text-slate-700">${escapeHtml(sk.nim)}</span> &bull; NIM Sekretaris: <span class="font-mono font-medium text-slate-700">${escapeHtml(sk.nim_sekretaris)}</span>${sk.nama_sekretaris ? ` (${escapeHtml(sk.nama_sekretaris)})` : ''}</p>`
+                            : `<p class="mt-1 text-xs text-slate-500">NIM Pengaju: <span class="font-mono font-medium text-slate-700">${escapeHtml(sk.nim)}</span></p>`;
+                        const verifiedMeta = sk.verified_at
+                            ? ` &bull; Diverifikasi ${escapeHtml(window.formatDate(sk.verified_at))}`
                             : '';
                         const skFileAvailable = sk.file_sk_available !== false && Boolean(sk.file_sk_path || sk.file_sk_url);
                         const fileLink = skFileAvailable
@@ -990,7 +1112,7 @@
                                     <button type="button" data-sk-download="${escapeHtml(sk.id)}" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">Unduh</button>
                                </div>`
                             : (sk.file_sk_path
-                                ? `<p class="text-[11px] font-medium text-amber-800">File PDF tidak ditemukan di server.</p>`
+                                ? `<span class="inline-flex rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas SK (PDF) belum tersalin di storage server.</span>`
                                 : '');
 
                         return `
@@ -1000,7 +1122,8 @@
                                         <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
                                         <div>
                                             <p class="text-sm font-semibold text-slate-900">${escapeHtml(namaOrmawa + singkatan)}</p>
-                                            <p class="mt-0.5 text-xs text-slate-500">Periode ${escapeHtml(sk.periode)} &bull; Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
+                                            <p class="mt-0.5 text-xs text-slate-500">Periode ${escapeHtml(sk.periode)} &bull; Diajukan ${escapeHtml(window.formatDate(sk.created_at))}${verifiedMeta}</p>
+                                            ${sekretarisMeta}
                                         </div>
                                     </div>
                                     ${skStatusBadgeHtml(sk.status)}
@@ -1153,8 +1276,12 @@
                     if (!matchStatus) return false;
                 }
                 if (!term) return true;
-                return [p.judul_kegiatan, p.deskripsi, p.nim_pengaju].join(' ').toLocaleLowerCase('id').includes(term);
+                return [p.judul_kegiatan, p.deskripsi, p.nim_pengaju, p.nama_pengaju].join(' ').toLocaleLowerCase('id').includes(term);
             });
+
+            if (el.ormawaProposalResultCount) {
+                el.ormawaProposalResultCount.textContent = `${filtered.length} proposal`;
+            }
 
             if (filtered.length === 0) {
                 el.ormawaProposalsContainer.innerHTML = `
@@ -1170,10 +1297,17 @@
                 <div class="space-y-4">
                     ${filtered.map((p, idx) => {
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
+                        const proposalFileMissing = Boolean(p.file_proposal_path) && p.file_proposal_available === false;
+                        const hasSignedFile = p.file_pembina_signed_available !== false && Boolean(p.file_pembina_signed_path || p.file_pembina_signed_url);
+                        const signedFileMissing = Boolean(p.file_pembina_signed_path) && p.file_pembina_signed_available === false;
                         const hasFinalFile = p.file_final_available !== false && Boolean(p.file_final_path || p.file_final_url);
+                        const finalFileMissing = Boolean(p.file_final_path) && p.file_final_available === false;
                         const canResubmit = isRevisionPembinaStatus(p.status) || isRevisionDekanStatus(p.status);
                         const resubmitTargetLabel = isRevisionDekanStatus(p.status) ? 'Dekan (Tahap 2)' : 'Pembina (Tahap 1)';
                         const isApproved = isApprovedDekanStatus(p.status);
+                        const pengajuLabel = p.nama_pengaju
+                            ? `${p.nama_pengaju} (${p.nim_pengaju || '-'})`
+                            : (p.nim_pengaju || '-');
 
                         const resubmitBox = canResubmit ? `
                             <form data-resubmit-form data-proposal-id="${escapeHtml(p.id)}" class="mt-3 rounded-xl border border-rose-200 bg-rose-50/60 p-3.5">
@@ -1197,38 +1331,40 @@
                             </form>
                         ` : '';
 
-                        const finalButtons = isApproved ? `
+                        const finalButtons = isApproved ? (hasFinalFile ? `
                             <div class="mt-3 flex flex-wrap items-center gap-2">
-                                ${hasFinalFile ? `
-                                    <button
-                                        type="button"
-                                        data-download-final="${escapeHtml(p.id)}"
-                                        data-download-title="${escapeHtml(p.judul_kegiatan)}"
-                                        class="cursor-pointer rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
-                                    >
-                                        Unduh Berkas Final BAUAK
-                                    </button>
-                                    <button
-                                        type="button"
-                                        data-proposal-file-preview="/ormawa/proposals/${escapeHtml(p.id)}/file/final"
-                                        class="cursor-pointer rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
-                                    >
-                                        Preview Berkas Final
-                                    </button>
-                                ` : ''}
+                                <button
+                                    type="button"
+                                    data-download-final="${escapeHtml(p.id)}"
+                                    data-download-title="${escapeHtml(p.judul_kegiatan)}"
+                                    class="cursor-pointer rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    Unduh Berkas Final BAUAK
+                                </button>
+                                <button
+                                    type="button"
+                                    data-proposal-file-preview="/ormawa/proposals/${escapeHtml(p.id)}/file/final"
+                                    class="cursor-pointer rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    Preview Berkas Final
+                                </button>
                             </div>
-                        ` : '';
+                        ` : (finalFileMissing ? `
+                            <p class="mt-3 inline-flex rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">
+                                Berkas disposisi final (PDF) belum tersalin di storage server.
+                            </p>
+                        ` : '')) : '';
 
                         return `
-                            <article class="rounded-xl border border-slate-200 p-4">
+                            <article class="rounded-xl border border-slate-200 p-4 transition hover:border-slate-300">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <div class="flex items-start gap-2.5">
                                         <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[11px] font-semibold tabular-nums text-slate-600">${idx + 1}</span>
                                         <div>
                                             <h4 class="text-sm font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h4>
                                             <p class="mt-0.5 text-xs text-slate-500">
-                                                Pelaksanaan ${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))} &bull;
-                                                Anggaran <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                                Pelaksanaan <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong> &bull;
+                                                Anggaran <strong class="text-indigo-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
                                             </p>
                                         </div>
                                     </div>
@@ -1240,13 +1376,25 @@
                                 <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
                                     ${hasProposalFile ? `
                                         <button type="button" data-proposal-file-preview="/ormawa/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
-                                            Preview PDF
+                                            Preview Proposal
                                         </button>
                                         <button type="button" data-proposal-file-download="/ormawa/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
                                             Unduh
                                         </button>
-                                    ` : ''}
-                                    <span class="text-slate-400">Pengaju: ${escapeHtml(p.nim_pengaju || '-')} &bull; Diajukan ${escapeHtml(window.formatDate(p.created_at))}</span>
+                                    ` : (proposalFileMissing ? `
+                                        <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas proposal (PDF) belum tersalin di storage server.</span>
+                                    ` : '')}
+                                    ${hasSignedFile ? `
+                                        <button type="button" data-proposal-file-preview="/ormawa/proposals/${escapeHtml(p.id)}/file/pembina_signed" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Preview TTD Pembina
+                                        </button>
+                                        <button type="button" data-proposal-file-download="/ormawa/proposals/${escapeHtml(p.id)}/file/pembina_signed?download=1" data-filename="proposal-ttd-pembina-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Unduh TTD Pembina
+                                        </button>
+                                    ` : (signedFileMissing ? `
+                                        <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas TTD Pembina belum tersalin di server.</span>
+                                    ` : '')}
+                                    <span class="text-slate-400">Pengaju: ${escapeHtml(pengajuLabel)} &bull; Diajukan ${escapeHtml(window.formatDate(p.created_at))}</span>
                                 </div>
 
                                 ${renderApprovalLogs(p.approval_logs)}
@@ -1291,9 +1439,12 @@
             const searchTerm = el.adminSkSearch.value.trim().toLocaleLowerCase('id');
             const list = adminSkRecords.filter((sk) => {
                 const namaMahasiswa = sk.nama_mahasiswa || sk.mahasiswa?.name || '';
+                const namaSekretaris = sk.nama_sekretaris || sk.sekretaris?.name || '';
                 const searchableText = [
                     namaMahasiswa,
                     sk.nim,
+                    sk.nim_sekretaris,
+                    namaSekretaris,
                     window.getProdiFromNim?.(sk.nim),
                     sk.ormawa?.nama_ormawa,
                     sk.ormawa?.singkatan,
@@ -1315,24 +1466,27 @@
             }
 
             el.adminSkList.innerHTML = `
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="w-full min-w-[1120px] border-collapse text-left text-sm">
+                <div class="sipengko-table-wrap overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full min-w-[1200px] border-collapse text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                                <th class="w-14 px-3 py-3.5 text-center whitespace-nowrap">No</th>
-                                <th class="min-w-[190px] px-4 py-3.5 whitespace-nowrap">Nama Mahasiswa</th>
-                                <th class="min-w-[140px] px-4 py-3.5 whitespace-nowrap">NIM</th>
-                                <th class="min-w-[180px] px-4 py-3.5 whitespace-nowrap">Ormawa</th>
+                                <th class="w-12 px-3 py-3.5 text-center whitespace-nowrap">No</th>
+                                <th class="min-w-[185px] px-4 py-3.5 whitespace-nowrap">Mahasiswa Pengaju</th>
+                                <th class="min-w-[145px] px-4 py-3.5 whitespace-nowrap">NIM Pengaju</th>
+                                <th class="min-w-[145px] px-4 py-3.5 whitespace-nowrap">NIM Sekretaris</th>
+                                <th class="min-w-[175px] px-4 py-3.5 whitespace-nowrap">Ormawa</th>
                                 <th class="w-28 px-4 py-3.5 text-center whitespace-nowrap">Periode</th>
-                                <th class="w-36 px-4 py-3.5 whitespace-nowrap">Dokumen</th>
+                                <th class="w-36 px-4 py-3.5 whitespace-nowrap">Dokumen SK</th>
                                 <th class="w-28 px-4 py-3.5 text-center whitespace-nowrap">Status</th>
-                                <th class="min-w-[260px] px-4 py-3.5 whitespace-nowrap">Ubah Status &amp; Catatan</th>
+                                <th class="min-w-[250px] px-4 py-3.5 whitespace-nowrap">Ubah Status &amp; Catatan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
                             ${list.map((sk, idx) => {
                                 const namaMahasiswa = sk.nama_mahasiswa || sk.mahasiswa?.name || '-';
+                                const namaSekretaris = sk.nama_sekretaris || sk.sekretaris?.name || '';
                                 const prodi = window.getProdiFromNim?.(sk.nim);
+                                const prodiSekretaris = sk.nim_sekretaris ? window.getProdiFromNim?.(sk.nim_sekretaris) : null;
                                 const ormawaNama = sk.ormawa?.nama_ormawa || `Ormawa #${sk.ormawa_id}`;
                                 const singkatan = sk.ormawa?.singkatan || '';
                                 const skFileAvailable = sk.file_sk_available !== false && Boolean(sk.file_sk_path || sk.file_sk_url);
@@ -1341,7 +1495,13 @@
                                             <button type="button" data-admin-sk-preview="${escapeHtml(sk.id)}" class="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">Preview PDF</button>
                                             <button type="button" data-admin-sk-download="${escapeHtml(sk.id)}" class="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">Unduh</button>
                                        </div>`
-                                    : `<div class="max-w-[10rem] rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-snug text-amber-800"><span class="font-semibold">File PDF tidak ditemukan.</span> Tolak dengan catatan agar unggah ulang.</div>`;
+                                    : `<div class="max-w-[10rem] rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-snug text-amber-800"><span class="font-semibold">Berkas PDF belum tersalin.</span> Tolak dengan catatan jika perlu unggah ulang.</div>`;
+                                const sekretarisCell = sk.nim_sekretaris
+                                    ? `<p class="font-mono text-xs font-semibold whitespace-nowrap text-slate-800">${escapeHtml(sk.nim_sekretaris)}</p>
+                                       ${namaSekretaris ? `<p class="mt-0.5 text-[11px] text-slate-600">${escapeHtml(namaSekretaris)}</p>` : ''}
+                                       ${prodiSekretaris ? `<p class="mt-0.5 text-[11px] font-medium whitespace-nowrap text-indigo-700">${escapeHtml(prodiSekretaris)}</p>` : ''}`
+                                    : `<span class="text-xs text-slate-400">—</span>`;
+
                                 return `
                                     <tr class="align-top transition hover:bg-slate-50/70">
                                         <td class="px-3 py-4 text-center text-xs font-semibold tabular-nums text-slate-500">
@@ -1356,6 +1516,9 @@
                                             ${prodi ? `<p class="mt-1 text-[11px] font-medium whitespace-nowrap text-indigo-700">${escapeHtml(prodi)}</p>` : ''}
                                         </td>
                                         <td class="px-4 py-4">
+                                            ${sekretarisCell}
+                                        </td>
+                                        <td class="px-4 py-4">
                                             <p class="text-xs font-medium leading-snug text-slate-800">${escapeHtml(ormawaNama)}</p>
                                             ${singkatan ? `<span class="mt-1 inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600">${escapeHtml(singkatan)}</span>` : ''}
                                         </td>
@@ -1367,18 +1530,19 @@
                                         </td>
                                         <td class="px-4 py-4 text-center whitespace-nowrap">
                                             ${skStatusBadgeHtml(sk.status)}
+                                            ${sk.verified_at ? `<p class="mt-1 text-[10px] text-slate-400">${escapeHtml(window.formatDate(sk.verified_at))}</p>` : ''}
                                         </td>
                                         <td class="px-4 py-4">
                                             <form data-admin-sk-form data-sk-id="${escapeHtml(sk.id)}" class="space-y-2">
                                                 <label class="sr-only" for="status-sk-${escapeHtml(sk.id)}">Status baru</label>
                                                 <select id="status-sk-${escapeHtml(sk.id)}" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">
-                                                    <option value="">Pilih status</option>
-                                                    <option value="approved">approved (Setujui)</option>
-                                                    <option value="rejected">rejected (Tolak)</option>
-                                                    <option value="revoked">revoked (Cabut)</option>
+                                                    <option value="">Pilih keputusan</option>
+                                                    <option value="approved">Setujui (Approved)</option>
+                                                    <option value="rejected">Tolak (Rejected)</option>
+                                                    <option value="revoked">Cabut SK (Revoked)</option>
                                                 </select>
                                                 <label class="sr-only" for="catatan-sk-${escapeHtml(sk.id)}">Catatan admin</label>
-                                                <textarea id="catatan-sk-${escapeHtml(sk.id)}" name="catatan_admin" rows="2" placeholder="Catatan (opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">${escapeHtml(sk.catatan_admin || '')}</textarea>
+                                                <textarea id="catatan-sk-${escapeHtml(sk.id)}" name="catatan_admin" rows="2" placeholder="Catatan verifikasi (opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">${escapeHtml(sk.catatan_admin || '')}</textarea>
                                                 <button type="submit" class="w-full cursor-pointer rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan Status</button>
                                             </form>
                                         </td>
@@ -1430,6 +1594,7 @@
                 return [
                     p.judul_kegiatan,
                     p.deskripsi,
+                    p.nama_pengaju,
                     p.nim_pengaju,
                     p.ormawa?.nama_ormawa,
                     p.ormawa?.singkatan,
@@ -1454,7 +1619,11 @@
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
+                        const proposalFileMissing = Boolean(p.file_proposal_path) && p.file_proposal_available === false;
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
+                        const pengajuDisplay = p.nama_pengaju
+                            ? `${escapeHtml(p.nama_pengaju)} &bull; <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>`
+                            : `<strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>`;
 
                         return `
                             <article class="rounded-xl border border-slate-200 p-4 lg:p-5">
@@ -1469,21 +1638,23 @@
                                         </div>
                                         <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h3>
                                         <p class="mt-1 text-xs text-slate-500">
-                                            Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
+                                            Pengaju: ${pengajuDisplay}${prodi ? ` (${escapeHtml(prodi)})` : ''}
                                             &bull; Pelaksanaan: <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong>
-                                            &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                            &bull; Anggaran: <strong class="text-indigo-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
                                         </p>
                                         <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line sm:text-sm">${escapeHtml(p.deskripsi || '-')}</p>
-                                        ${hasProposalFile ? `
-                                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                        <div class="mt-3 flex flex-wrap gap-1.5">
+                                            ${hasProposalFile ? `
                                                 <button type="button" data-proposal-file-preview="/pembina/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
-                                                    Preview PDF
+                                                    Preview Proposal PDF
                                                 </button>
                                                 <button type="button" data-proposal-file-download="/pembina/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
-                                                    Unduh
+                                                    Unduh Proposal
                                                 </button>
-                                            </div>
-                                        ` : ''}
+                                            ` : (proposalFileMissing ? `
+                                                <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas proposal (PDF) belum tersalin di storage server.</span>
+                                            ` : '')}
+                                        </div>
                                         ${renderApprovalLogs(p.approval_logs)}
                                     </div>
 
@@ -1494,9 +1665,9 @@
                                                 <label class="sr-only" for="pembina-aksi-${escapeHtml(p.id)}">Aksi Pembina</label>
                                                 <select id="pembina-aksi-${escapeHtml(p.id)}" name="aksi" data-pembina-aksi required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15">
                                                     <option value="">Pilih keputusan</option>
-                                                    <option value="approved">approved (Setujui & unggah PDF bertanda tangan)</option>
-                                                    <option value="revision">revision (Minta revisi ke Ormawa)</option>
-                                                    <option value="rejected">rejected (Tolak proposal)</option>
+                                                    <option value="approved">Setujui &amp; unggah PDF bertanda tangan</option>
+                                                    <option value="revision">Minta revisi ke Ormawa</option>
+                                                    <option value="rejected">Tolak proposal</option>
                                                 </select>
                                             </div>
                                             <div data-pembina-file-wrapper class="hidden rounded-lg border border-indigo-200 bg-indigo-50/60 p-3">
@@ -1506,7 +1677,7 @@
                                                 <input
                                                     id="pembina-file-${escapeHtml(p.id)}"
                                                     type="file"
-                                                    name="file_proposal"
+                                                    name="file_pembina_signed"
                                                     accept="application/pdf,.pdf"
                                                     class="mt-1.5 block w-full text-xs text-slate-700 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-white file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 file:ring-1 file:ring-inset file:ring-indigo-200"
                                                 >
@@ -1557,6 +1728,7 @@
                 return [
                     p.judul_kegiatan,
                     p.deskripsi,
+                    p.nama_pengaju,
                     p.nim_pengaju,
                     p.ormawa?.nama_ormawa,
                     p.ormawa?.singkatan,
@@ -1582,7 +1754,14 @@
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
+                        const proposalFileMissing = Boolean(p.file_proposal_path) && p.file_proposal_available === false;
+                        const hasSignedFile = p.file_pembina_signed_available !== false && Boolean(p.file_pembina_signed_path || p.file_pembina_signed_url);
+                        const signedFileMissing = Boolean(p.file_pembina_signed_path) && p.file_pembina_signed_available === false;
                         const hasFinalFile = isApprovedDekanStatus(p.status) && p.file_final_available !== false && Boolean(p.file_final_path || p.file_final_url);
+                        const finalFileMissing = isApprovedDekanStatus(p.status) && Boolean(p.file_final_path) && p.file_final_available === false;
+                        const pengajuDisplay = p.nama_pengaju
+                            ? `${escapeHtml(p.nama_pengaju)} &bull; <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>`
+                            : `<strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>`;
 
                         return `
                             <article class="rounded-xl border border-slate-200 p-4">
@@ -1596,9 +1775,9 @@
                                         </div>
                                         <h3 class="mt-2 text-sm font-bold text-slate-900 sm:text-base">${escapeHtml(p.judul_kegiatan)}</h3>
                                         <p class="mt-1 text-xs text-slate-500">
-                                            Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
+                                            Pengaju: ${pengajuDisplay}${prodi ? ` (${escapeHtml(prodi)})` : ''}
                                             &bull; Pelaksanaan: <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong>
-                                            &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                            &bull; Anggaran: <strong class="text-indigo-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
                                         </p>
                                     </div>
                                     ${proposalStatusBadgeHtml(p.status)}
@@ -1609,12 +1788,24 @@
                                 <div class="mt-3 flex flex-wrap items-center gap-2">
                                     ${hasProposalFile ? `
                                         <button type="button" data-proposal-file-preview="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
-                                            Preview PDF
+                                            Preview Proposal
                                         </button>
                                         <button type="button" data-proposal-file-download="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
-                                            Unduh PDF
+                                            Unduh Proposal
                                         </button>
-                                    ` : ''}
+                                    ` : (proposalFileMissing ? `
+                                        <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas proposal (PDF) belum tersalin di storage server.</span>
+                                    ` : '')}
+                                    ${hasSignedFile ? `
+                                        <button type="button" data-proposal-file-preview="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/pembina_signed" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Preview TTD Pembina
+                                        </button>
+                                        <button type="button" data-proposal-file-download="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/pembina_signed?download=1" data-filename="proposal-ttd-pembina-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                            Unduh TTD Pembina
+                                        </button>
+                                    ` : (signedFileMissing ? `
+                                        <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas TTD Pembina belum tersalin di server.</span>
+                                    ` : '')}
                                     ${hasFinalFile ? `
                                         <button type="button" data-proposal-file-preview="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/final" class="inline-flex cursor-pointer items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
                                             Preview Disposisi Final
@@ -1622,7 +1813,9 @@
                                         <button type="button" data-proposal-file-download="/${rolePrefix}/proposals/${escapeHtml(p.id)}/file/final?download=1" data-filename="disposisi-final-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
                                             Unduh Disposisi Final
                                         </button>
-                                    ` : ''}
+                                    ` : (finalFileMissing ? `
+                                        <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas disposisi final belum tersalin di server.</span>
+                                    ` : '')}
                                 </div>
 
                                 ${renderApprovalLogs(p.approval_logs)}
@@ -1696,6 +1889,7 @@
                 return [
                     p.judul_kegiatan,
                     p.deskripsi,
+                    p.nama_pengaju,
                     p.nim_pengaju,
                     p.ormawa?.nama_ormawa,
                     p.ormawa?.singkatan,
@@ -1720,7 +1914,13 @@
                         const ormawaName = p.ormawa?.nama_ormawa || `Ormawa #${p.ormawa_id}`;
                         const ormawaTag = p.ormawa?.singkatan ? ` (${p.ormawa.singkatan})` : '';
                         const hasProposalFile = p.file_proposal_available !== false && Boolean(p.file_proposal_path || p.file_proposal_url);
+                        const proposalFileMissing = Boolean(p.file_proposal_path) && p.file_proposal_available === false;
+                        const hasSignedFile = p.file_pembina_signed_available !== false && Boolean(p.file_pembina_signed_path || p.file_pembina_signed_url);
+                        const signedFileMissing = Boolean(p.file_pembina_signed_path) && p.file_pembina_signed_available === false;
                         const prodi = window.getProdiFromNim?.(p.nim_pengaju);
+                        const pengajuDisplay = p.nama_pengaju
+                            ? `${escapeHtml(p.nama_pengaju)} &bull; <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>`
+                            : `<strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>`;
 
                         return `
                             <article class="rounded-xl border border-slate-200 p-4 lg:p-5">
@@ -1735,21 +1935,33 @@
                                         </div>
                                         <h3 class="mt-2 text-base font-bold text-slate-900">${escapeHtml(p.judul_kegiatan)}</h3>
                                         <p class="mt-1 text-xs text-slate-500">
-                                            Pengaju: <strong class="font-mono text-slate-700">${escapeHtml(p.nim_pengaju || '-')}</strong>${prodi ? ` (${escapeHtml(prodi)})` : ''}
+                                            Pengaju: ${pengajuDisplay}${prodi ? ` (${escapeHtml(prodi)})` : ''}
                                             &bull; Pelaksanaan: <strong class="text-slate-700">${escapeHtml(window.formatDate(p.tanggal_pelaksanaan))}</strong>
-                                            &bull; Anggaran: <strong class="text-slate-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
+                                            &bull; Anggaran: <strong class="text-indigo-700">${escapeHtml(window.formatRupiah(p.anggaran))}</strong>
                                         </p>
                                         <p class="mt-2.5 text-xs leading-relaxed text-slate-600 whitespace-pre-line sm:text-sm">${escapeHtml(p.deskripsi || '-')}</p>
-                                        ${hasProposalFile ? `
-                                            <div class="mt-3 flex flex-wrap gap-1.5">
+                                        <div class="mt-3 flex flex-wrap gap-1.5">
+                                            ${hasProposalFile ? `
                                                 <button type="button" data-proposal-file-preview="/dekan/proposals/${escapeHtml(p.id)}/file/proposal" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
-                                                    Preview PDF
+                                                    Preview Proposal Awal
                                                 </button>
                                                 <button type="button" data-proposal-file-download="/dekan/proposals/${escapeHtml(p.id)}/file/proposal?download=1" data-filename="proposal-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
-                                                    Unduh
+                                                    Unduh Proposal Awal
                                                 </button>
-                                            </div>
-                                        ` : ''}
+                                            ` : (proposalFileMissing ? `
+                                                <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas proposal awal belum tersalin di storage server.</span>
+                                            ` : '')}
+                                            ${hasSignedFile ? `
+                                                <button type="button" data-proposal-file-preview="/dekan/proposals/${escapeHtml(p.id)}/file/pembina_signed" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">
+                                                    Preview TTD Pembina
+                                                </button>
+                                                <button type="button" data-proposal-file-download="/dekan/proposals/${escapeHtml(p.id)}/file/pembina_signed?download=1" data-filename="proposal-ttd-pembina-${escapeHtml(p.id)}.pdf" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                                    Unduh TTD Pembina
+                                                </button>
+                                            ` : (signedFileMissing ? `
+                                                <span class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800">Berkas TTD Pembina belum tersalin di server.</span>
+                                            ` : '')}
+                                        </div>
                                         ${renderApprovalLogs(p.approval_logs)}
                                     </div>
 
@@ -1760,9 +1972,9 @@
                                                 <label class="sr-only" for="dekan-aksi-${escapeHtml(p.id)}">Aksi Dekan</label>
                                                 <select id="dekan-aksi-${escapeHtml(p.id)}" name="aksi" data-dekan-aksi required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15">
                                                     <option value="">Pilih keputusan</option>
-                                                    <option value="approved">approved (Setujui & unggah berkas BAUAK)</option>
-                                                    <option value="revision">revision (Minta revisi ke Ormawa)</option>
-                                                    <option value="rejected">rejected (Tolak proposal)</option>
+                                                    <option value="approved">Setujui &amp; unggah berkas BAUAK</option>
+                                                    <option value="revision">Minta revisi ke Ormawa</option>
+                                                    <option value="rejected">Tolak proposal</option>
                                                 </select>
                                             </div>
                                             <div data-dekan-file-wrapper class="hidden rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
@@ -1866,6 +2078,20 @@
             el.skSuccessBox.classList.add('hidden');
             el.skErrorBox.classList.add('hidden');
 
+            const nimSekretarisVal = el.nimSekretarisInput ? el.nimSekretarisInput.value.trim() : '';
+            if (el.nimSekretarisInput) {
+                if (!/^\d+$/.test(nimSekretarisVal)) {
+                    showBanner(el.skErrorBox, 'NIM Sekretaris hanya boleh berisi angka.', 'error');
+                    el.nimSekretarisInput.focus();
+                    return;
+                }
+                if (currentDashboardUser?.nim && nimSekretarisVal === String(currentDashboardUser.nim).trim()) {
+                    showBanner(el.skErrorBox, 'NIM Sekretaris tidak boleh sama dengan NIM pengaju.', 'error');
+                    el.nimSekretarisInput.focus();
+                    return;
+                }
+            }
+
             const file = el.fileInput.files[0];
             const check = isValidPdf(file, 2048 * 1024);
             if (!check.ok) {
@@ -1877,7 +2103,7 @@
             formData.append('ormawa_id', el.ormawaSelect.value);
             formData.append('periode', el.periodeInput.value.trim());
             if (el.nimSekretarisInput) {
-                formData.append('nim_sekretaris', el.nimSekretarisInput.value.trim());
+                formData.append('nim_sekretaris', nimSekretarisVal);
             }
             formData.append('file_sk', file);
 
@@ -2279,13 +2505,12 @@
                 const proposalId = encodeURIComponent(form.dataset.proposalId);
                 let res = await apiRequest(`/pembina/proposals/${proposalId}/review`, {
                     method: 'POST',
-                    body: buildPembinaFormData('file_proposal'),
+                    body: buildPembinaFormData('file_pembina_signed'),
                 });
 
-                // Jika backend mengharapkan nama field file lain (mis. file_pembina / file_signed), otomatis kirim ulang sekali dengan key tersebut
                 if (!res.ok && res.status === 422 && aksi === 'approved' && signedPdf && res.data?.errors) {
                     const altFileKey = Object.keys(res.data.errors).find(
-                        (k) => k.startsWith('file') && k !== 'file_proposal'
+                        (k) => k.startsWith('file') && k !== 'file_pembina_signed'
                     );
                     if (altFileKey) {
                         res = await apiRequest(`/pembina/proposals/${proposalId}/review`, {
@@ -2425,6 +2650,117 @@
         });
 
         // ========================
+        // VIEW SWITCHER MAHASISWA (MAHASISWA BIASA & PENGURUS ORMAWA) — TIDAK BERTUMPUK
+        // ========================
+        const MHS_BIASA_TAB_META = {
+            'dashboard': { title: 'Dashboard Mahasiswa', hash: '#section-status' },
+            'form-sk': { title: 'Pengajuan SK Pengurus', hash: '#section-form-sk' },
+            'riwayat-sk-mhs': { title: 'Riwayat Status SK', hash: '#section-riwayat-sk-mhs' },
+        };
+
+        const MHS_PENGURUS_TAB_META = {
+            'ringkasan': { title: 'Ringkasan Ormawa', hash: '#section-status' },
+            'form-proposal': { title: 'Ajukan Proposal', hash: '#section-form-proposal' },
+            'daftar-proposal': { title: 'Daftar Proposal', hash: '#section-daftar-proposal' },
+            'riwayat-sk': { title: 'Status SK Pengurus', hash: '#section-riwayat-sk' },
+        };
+
+        const MHS_BIASA_HASH_TO_TAB = {
+            '#section-status': 'dashboard',
+            '#section-form-sk': 'form-sk',
+            '#section-riwayat-sk-mhs': 'riwayat-sk-mhs',
+        };
+
+        const MHS_PENGURUS_HASH_TO_TAB = {
+            '#section-status': 'ringkasan',
+            '#section-form-proposal': 'form-proposal',
+            '#section-daftar-proposal': 'daftar-proposal',
+            '#section-riwayat-sk': 'riwayat-sk',
+        };
+
+        window.activateMahasiswaView = function (tabName, updateHash = true) {
+            if (!currentDashboardUser || currentDashboardUser.user_type !== 'mahasiswa') return;
+
+            const isPengurus = Boolean(currentDashboardUser.is_pengurus);
+            const statusSection = document.getElementById('section-status');
+
+            if (isPengurus) {
+                if (!MHS_PENGURUS_TAB_META[tabName]) tabName = 'ringkasan';
+                const statsSection = document.getElementById('section-ormawa-stats');
+                const formProposalSection = document.getElementById('section-form-proposal');
+                const daftarProposalSection = document.getElementById('section-daftar-proposal');
+                const riwayatSkSection = document.getElementById('section-riwayat-sk');
+
+                statusSection?.classList.toggle('hidden', tabName !== 'ringkasan');
+                statsSection?.classList.toggle('hidden', tabName !== 'ringkasan');
+                formProposalSection?.classList.toggle('hidden', tabName !== 'form-proposal');
+                daftarProposalSection?.classList.toggle('hidden', tabName !== 'daftar-proposal');
+                riwayatSkSection?.classList.toggle('hidden', tabName !== 'riwayat-sk');
+
+                const targets = {
+                    'ringkasan': [statusSection, statsSection],
+                    'form-proposal': [formProposalSection],
+                    'daftar-proposal': [daftarProposalSection],
+                    'riwayat-sk': [riwayatSkSection],
+                }[tabName] || [];
+                targets.forEach((sec) => {
+                    if (sec && !sec.classList.contains('hidden')) window.animateViewEnter?.(sec);
+                });
+
+                if (el.pageTitle) el.pageTitle.textContent = MHS_PENGURUS_TAB_META[tabName].title;
+                window.setActiveSidebarItem?.(tabName);
+
+                if (updateHash && window.location.hash !== MHS_PENGURUS_TAB_META[tabName].hash) {
+                    history.replaceState(null, '', MHS_PENGURUS_TAB_META[tabName].hash);
+                }
+            } else {
+                if (!MHS_BIASA_TAB_META[tabName]) tabName = 'dashboard';
+                const formSkSection = document.getElementById('section-form-sk');
+                const riwayatSkMhsSection = document.getElementById('section-riwayat-sk-mhs');
+
+                statusSection?.classList.toggle('hidden', tabName !== 'dashboard');
+                formSkSection?.classList.toggle('hidden', tabName !== 'form-sk');
+                riwayatSkMhsSection?.classList.toggle('hidden', tabName !== 'riwayat-sk-mhs');
+
+                const targets = {
+                    'dashboard': [statusSection],
+                    'form-sk': [formSkSection],
+                    'riwayat-sk-mhs': [riwayatSkMhsSection],
+                }[tabName] || [];
+                targets.forEach((sec) => {
+                    if (sec && !sec.classList.contains('hidden')) window.animateViewEnter?.(sec);
+                });
+
+                if (el.pageTitle) el.pageTitle.textContent = MHS_BIASA_TAB_META[tabName].title;
+                window.setActiveSidebarItem?.(tabName);
+
+                if (updateHash && window.location.hash !== MHS_BIASA_TAB_META[tabName].hash) {
+                    history.replaceState(null, '', MHS_BIASA_TAB_META[tabName].hash);
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-jump-mahasiswa-tab]');
+            if (!btn) return;
+            if (btn.hasAttribute('data-jump-ormawa-status') && el.ormawaProposalFilter) {
+                el.ormawaProposalFilter.value = btn.dataset.jumpOrmawaStatus || '';
+                renderOrmawaProposals();
+            }
+            window.activateMahasiswaView(btn.dataset.jumpMahasiswaTab);
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (!currentDashboardUser || currentDashboardUser.user_type !== 'mahasiswa') return;
+            const mapped = currentDashboardUser.is_pengurus
+                ? MHS_PENGURUS_HASH_TO_TAB[window.location.hash]
+                : MHS_BIASA_HASH_TO_TAB[window.location.hash];
+            if (mapped) window.activateMahasiswaView(mapped, false);
+        });
+
+        // ========================
         // VIEW SWITCHER STAF (PEMBINA / DEKAN) — TRANSISI MULUS
         // ========================
         const STAFF_TAB_META = {
@@ -2555,17 +2891,20 @@
                 if (user.is_pengurus) {
                     const namaOrmawa = user.ormawa?.nama_ormawa || 'Ormawa';
                     const singkatan = user.ormawa?.singkatan ? ` (${user.ormawa.singkatan})` : '';
-                    el.pageTitle.textContent = 'Dashboard Pengurus';
+                    el.pageTitle.textContent = 'Ringkasan Ormawa';
                     el.statusUser.textContent = `Pengurus Aktif: ${namaOrmawa}${singkatan}`;
                     el.pengurusSection.classList.remove('hidden');
                     await Promise.all([loadOrmawaProposals(), loadSkStatus(true)]);
+                    const initialTab = MHS_PENGURUS_HASH_TO_TAB[window.location.hash] || 'ringkasan';
+                    window.activateMahasiswaView(initialTab, false);
                 } else {
                     el.pageTitle.textContent = 'Dashboard Mahasiswa';
                     el.statusUser.textContent = 'Status: Mahasiswa Biasa (Belum mengaktifkan SK Pengurus)';
                     el.infoMahasiswaBiasa.classList.remove('hidden');
                     el.mahasiswaBiasaSection.classList.remove('hidden');
-                    el.mahasiswaBiasaSection.classList.add('grid');
                     await Promise.all([loadOrmawas(user), loadSkStatus(false)]);
+                    const initialTab = MHS_BIASA_HASH_TO_TAB[window.location.hash] || 'dashboard';
+                    window.activateMahasiswaView(initialTab, false);
                 }
             } else {
                 el.prodiBox?.classList.add('hidden');
@@ -2673,49 +3012,16 @@
             };
         }
 
-        // Pastikan tombol "Unduh Disposisi Final" di modal detail Monitoring Proposal rapi & selalu muncul bila status final + file tersedia
-        let activeMonitoringProposalId = null;
-        document.getElementById('adminProposalsList')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('[data-proposal-detail]');
-            if (btn) activeMonitoringProposalId = btn.dataset.proposalDetail;
-        });
-
-        const modalBody = document.getElementById('modalProposalDetailBody');
-        if (modalBody && typeof MutationObserver !== 'undefined') {
-            let syncingModal = false;
-            const observer = new MutationObserver(async () => {
-                if (syncingModal || !activeMonitoringProposalId) return;
-                const existingDownloadFinal = modalBody.querySelector('[data-admin-file-download*="/file/final"]');
-                if (existingDownloadFinal) {
-                    if (existingDownloadFinal.textContent.trim() === 'Unduh Disposisi Final (PDF)') {
-                        existingDownloadFinal.textContent = 'Unduh Disposisi Final';
-                    }
-                    return;
-                }
-                const fileBtnContainer = modalBody.querySelector('[data-admin-file-preview*="/file/proposal"]')?.parentElement;
-                if (!fileBtnContainer) return;
-
-                syncingModal = true;
-                try {
-                    const res = await apiRequest(`/admin/proposals/${encodeURIComponent(activeMonitoringProposalId)}`);
-                    const p = res.ok ? res.data?.data : null;
-                    const isFinal = p && ['approved_dekan', 'approved_by_dekan', 'approved'].includes(p.status);
-                    const hasFinal = p && (p.file_final_available !== undefined ? Boolean(p.file_final_available) : Boolean(p.file_final_path));
-                    if (isFinal && hasFinal && !modalBody.querySelector('[data-admin-file-download*="/file/final"]')) {
-                        const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.dataset.adminFileDownload = `/admin/proposals/${encodeURIComponent(p.id)}/file/final?download=1`;
-                        btn.dataset.filename = `disposisi-final-${p.id}.pdf`;
-                        btn.className = 'cursor-pointer rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60';
-                        btn.textContent = 'Unduh Disposisi Final';
-                        fileBtnContainer.appendChild(btn);
-                    }
-                } finally {
-                    syncingModal = false;
+        // Shortcut filter status SK dari kartu ringkasan Dashboard Admin
+        document.querySelectorAll('[data-jump-sk-status]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const filterSelect = document.getElementById('adminSkStatusFilter');
+                if (filterSelect) {
+                    filterSelect.value = btn.dataset.jumpSkStatus || '';
+                    filterSelect.dispatchEvent(new Event('change'));
                 }
             });
-            observer.observe(modalBody, { childList: true });
-        }
+        });
     })();
 </script>
 @endpush

@@ -32,6 +32,10 @@ class ProposalService
             && Storage::disk('public')->exists($proposal->file_pembina_signed_path);
         $proposal->file_final_available = (bool) $proposal->file_final_path
             && Storage::disk('public')->exists($proposal->file_final_path);
+
+        $proposal->nama_pengaju = $proposal->relationLoaded('pengaju')
+            ? $proposal->pengaju?->name
+            : null;
     }
 
     private function appendAdminFileUrls(Proposal $proposal): void
@@ -43,6 +47,12 @@ class ProposalService
             : null;
         $proposal->file_proposal_download_url = $proposal->file_proposal_path
             ? url("/api/admin/proposals/{$proposal->id}/file/proposal?download=1")
+            : null;
+        $proposal->file_pembina_signed_preview_url = $proposal->file_pembina_signed_path
+            ? url("/api/admin/proposals/{$proposal->id}/file/pembina_signed")
+            : null;
+        $proposal->file_pembina_signed_download_url = $proposal->file_pembina_signed_path
+            ? url("/api/admin/proposals/{$proposal->id}/file/pembina_signed?download=1")
             : null;
         $proposal->file_final_preview_url = $proposal->file_final_path
             ? url("/api/admin/proposals/{$proposal->id}/file/final")
@@ -56,6 +66,7 @@ class ProposalService
     {
         $query = Proposal::with([
             'ormawa.pembina',
+            'pengaju:id,identifier,name',
             'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
             'approvalLogs.actor',
         ])->latest();
@@ -80,6 +91,7 @@ class ProposalService
     {
         $loaded = $proposal->load([
             'ormawa.pembina',
+            'pengaju:id,identifier,name',
             'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
             'approvalLogs.actor',
         ]);
@@ -91,7 +103,7 @@ class ProposalService
 
     public function getByOrmawa(int $ormawaId): Collection
     {
-        return Proposal::with('approvalLogs.actor')
+        return Proposal::with(['approvalLogs.actor', 'pengaju:id,identifier,name'])
             ->where('ormawa_id', $ormawaId)
             ->latest()
             ->get()
@@ -143,7 +155,7 @@ class ProposalService
 
     public function getForPembina(StaffRole $staff): Collection
     {
-        return Proposal::with(['ormawa', 'approvalLogs.actor'])
+        return Proposal::with(['ormawa', 'pengaju:id,identifier,name', 'approvalLogs.actor'])
             ->whereHas('ormawa', fn ($q) => $q->where('pembina_id', $staff->id))
             ->where('status', 'submitted')
             ->latest()
@@ -162,6 +174,7 @@ class ProposalService
 
         $query = Proposal::with([
             'ormawa',
+            'pengaju:id,identifier,name',
             'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
             'approvalLogs.actor',
         ])
@@ -218,7 +231,7 @@ class ProposalService
 
     public function getForDekan(StaffRole $staff): Collection
     {
-        return Proposal::with(['ormawa', 'approvalLogs.actor'])
+        return Proposal::with(['ormawa', 'pengaju:id,identifier,name', 'approvalLogs.actor'])
             ->whereHas('ormawa', fn ($q) => $q->where('id_fakultas', $staff->id_fakultas))
             ->where('status', 'approved_pembina')
             ->latest()
@@ -237,6 +250,7 @@ class ProposalService
 
         $query = Proposal::with([
             'ormawa',
+            'pengaju:id,identifier,name',
             'approvalLogs' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
             'approvalLogs.actor',
         ])
@@ -293,7 +307,7 @@ class ProposalService
 
     public function streamProposalFile(Proposal $proposal, string $type, bool $download = false): StreamedResponse|JsonResponse
     {
-        if (! in_array($type, ['proposal', 'final'], true)) {
+        if (! in_array($type, ['proposal', 'pembina_signed', 'final'], true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Tipe berkas tidak valid.',
@@ -307,10 +321,18 @@ class ProposalService
             ], 404);
         }
 
-        $path = $type === 'proposal' ? $proposal->file_proposal_path : $proposal->file_final_path;
+        $path = match ($type) {
+            'proposal'       => $proposal->file_proposal_path,
+            'pembina_signed' => $proposal->file_pembina_signed_path,
+            'final'          => $proposal->file_final_path,
+        };
 
         if (! $path || ! Storage::disk('public')->exists($path)) {
-            $label = $type === 'proposal' ? 'Berkas proposal PDF' : 'Berkas disposisi final PDF';
+            $label = match ($type) {
+                'proposal'       => 'Berkas proposal PDF',
+                'pembina_signed' => 'Berkas proposal bertanda tangan Pembina PDF',
+                'final'          => 'Berkas disposisi final PDF',
+            };
 
             return response()->json([
                 'success' => false,
@@ -319,7 +341,11 @@ class ProposalService
         }
 
         if ($download) {
-            $filename = $type === 'final' ? "disposisi-final-{$proposal->id}.pdf" : "proposal-{$proposal->id}.pdf";
+            $filename = match ($type) {
+                'proposal'       => "proposal-{$proposal->id}.pdf",
+                'pembina_signed' => "proposal-ttd-pembina-{$proposal->id}.pdf",
+                'final'          => "disposisi-final-{$proposal->id}.pdf",
+            };
 
             return Storage::disk('public')->download($path, $filename);
         }
