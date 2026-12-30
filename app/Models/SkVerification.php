@@ -32,4 +32,9 @@ class SkVerification extends Model
     {
         return $this->belongsTo(StaffRole::class, 'verified_by');
     }
+
+    public function mahasiswa(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nim', 'identifier');
+    }
 }

@@ -534,9 +534,14 @@ class AdminApiTest extends TestCase
 
         Sanctum::actingAs($this->adminUser);
 
-        // Daftar SK memuat penanda ketersediaan berkas fisik
+        // Daftar SK memuat penanda ketersediaan berkas fisik dan nama mahasiswa
         $list = $this->getJson('/api/admin/sk')->assertOk()->json('data');
         $byId = collect($list)->keyBy('id');
+        $this->assertSame('Mahasiswa', $byId[$skAda->id]['nama_mahasiswa']);
+        $this->assertSame('Mahasiswa', $byId[$skAda->id]['mahasiswa']['name']);
+        $this->assertArrayNotHasKey('email', $byId[$skAda->id]['mahasiswa']);
+        $this->assertArrayNotHasKey('password', $byId[$skAda->id]['mahasiswa']);
+        $this->assertNull($byId[$skHilang->id]['nama_mahasiswa']);
         $this->assertTrue($byId[$skAda->id]['file_sk_available']);
         $this->assertNotNull($byId[$skAda->id]['file_sk_preview_url']);
         $this->assertFalse($byId[$skHilang->id]['file_sk_available']);

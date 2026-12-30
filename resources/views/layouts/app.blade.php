@@ -58,9 +58,27 @@
         #modalProposalDetail > div {
             position: relative;
         }
+        /* Hide/Show Sidebar mulus untuk semua role di desktop */
+        @media (min-width: 1024px) {
+            #appSidebar {
+                flex-shrink: 0;
+                transition: margin-left 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms ease;
+            }
+            body.sidebar-hidden #appSidebar {
+                margin-left: -15rem;
+                pointer-events: none;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+    <script>
+        try {
+            if (localStorage.getItem('sipengko_sidebar_hidden') === '1') {
+                document.body.classList.add('sidebar-hidden');
+            }
+        } catch { /* abaikan */ }
+    </script>
 
     <!-- Backdrop Mobile -->
     <div
@@ -69,7 +87,7 @@
         aria-hidden="true"
     ></div>
 
-    <div class="flex min-h-screen">
+    <div class="flex min-h-screen overflow-x-clip">
         <!-- Sidebar Simpel (Tanpa Logo) -->
         <aside
             id="appSidebar"
@@ -115,9 +133,16 @@
                         <button
                             type="button"
                             id="btnOpenSidebar"
-                            class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 lg:hidden"
+                            aria-controls="appSidebar"
+                            aria-expanded="true"
+                            aria-label="Sembunyikan Sidebar"
+                            title="Sembunyikan Sidebar"
+                            class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
                         >
-                            Menu
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="1.8"/>
+                                <path stroke-linecap="round" stroke-width="1.8" d="M9 4v16"/>
+                            </svg>
                         </button>
                         <h1 id="pageTitle" class="truncate text-base font-bold text-slate-900 sm:text-lg">
                             @yield('page_title', 'Dashboard')
@@ -155,7 +180,7 @@
             </header>
 
             <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-                <div class="mx-auto max-w-5xl">
+                <div class="mx-auto w-full max-w-7xl">
                     @yield('content')
                 </div>
             </main>
@@ -442,25 +467,69 @@
         }
 
         (function initSidebarToggle() {
+            const STORAGE_KEY = 'sipengko_sidebar_hidden';
+            const desktopMq = window.matchMedia('(min-width: 1024px)');
             const sidebar = document.getElementById('appSidebar');
             const backdrop = document.getElementById('sidebarBackdrop');
-            const openBtn = document.getElementById('btnOpenSidebar');
+            const toggleBtn = document.getElementById('btnOpenSidebar');
             const closeBtn = document.getElementById('btnCloseSidebar');
 
-            function open() {
+            function syncButtonState() {
+                if (!toggleBtn) return;
+                const isDesktop = desktopMq.matches;
+                const isExpanded = isDesktop
+                    ? !document.body.classList.contains('sidebar-hidden')
+                    : !sidebar.classList.contains('-translate-x-full');
+                const label = isExpanded ? 'Sembunyikan Sidebar' : 'Tampilkan Sidebar';
+                toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+                toggleBtn.setAttribute('aria-label', label);
+                toggleBtn.setAttribute('title', label);
+            }
+
+            function openMobile() {
                 sidebar.classList.remove('-translate-x-full');
                 backdrop.classList.remove('hidden');
+                syncButtonState();
             }
 
-            function close() {
+            function closeMobile() {
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
+                syncButtonState();
             }
 
-            openBtn?.addEventListener('click', open);
-            closeBtn?.addEventListener('click', close);
-            backdrop?.addEventListener('click', close);
-            window.closeMobileSidebar = close;
+            function toggleSidebar() {
+                if (desktopMq.matches) {
+                    const isHidden = document.body.classList.toggle('sidebar-hidden');
+                    try {
+                        localStorage.setItem(STORAGE_KEY, isHidden ? '1' : '0');
+                    } catch { /* abaikan */ }
+                    syncButtonState();
+                    return;
+                }
+
+                if (sidebar.classList.contains('-translate-x-full')) {
+                    openMobile();
+                } else {
+                    closeMobile();
+                }
+            }
+
+            toggleBtn?.addEventListener('click', toggleSidebar);
+            closeBtn?.addEventListener('click', closeMobile);
+            backdrop?.addEventListener('click', closeMobile);
+            desktopMq.addEventListener?.('change', () => {
+                if (desktopMq.matches) {
+                    backdrop.classList.add('hidden');
+                    sidebar.classList.remove('-translate-x-full');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    backdrop.classList.add('hidden');
+                }
+                syncButtonState();
+            });
+            window.closeMobileSidebar = closeMobile;
+            syncButtonState();
         })();
 
         window.setTopbarBadge = function (label, tone = 'slate') {

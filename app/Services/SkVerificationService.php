@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SkVerificationService
 {
-    private function appendFileUrl(SkVerification $sk): void
+    private function appendMeta(SkVerification $sk): void
     {
         $sk->file_sk_url = $sk->file_sk_path
             ? '/storage/'.ltrim($sk->file_sk_path, '/')
@@ -24,6 +24,10 @@ class SkVerificationService
             && Storage::disk('public')->exists($sk->file_sk_path);
         $sk->file_sk_preview_url = $sk->file_sk_available
             ? url("/api/admin/sk/{$sk->id}/file")
+            : null;
+
+        $sk->nama_mahasiswa = $sk->relationLoaded('mahasiswa')
+            ? $sk->mahasiswa?->name
             : null;
     }
 
@@ -113,36 +117,36 @@ class SkVerificationService
             'status' => 'pending',
         ]);
 
-        $loaded = $sk->load('ormawa');
-        $this->appendFileUrl($loaded);
+        $loaded = $sk->load(['ormawa', 'mahasiswa:id,identifier,name']);
+        $this->appendMeta($loaded);
 
         return $loaded;
     }
 
     public function getByNim(string $nim): Collection
     {
-        return SkVerification::with('ormawa')
+        return SkVerification::with(['ormawa', 'mahasiswa:id,identifier,name'])
             ->where('nim', $nim)
             ->latest()
             ->get()
-            ->each(fn (SkVerification $sk) => $this->appendFileUrl($sk));
+            ->each(fn (SkVerification $sk) => $this->appendMeta($sk));
     }
 
     public function getAll(?string $status = null): Collection
     {
-        $query = SkVerification::with('ormawa')->latest();
+        $query = SkVerification::with(['ormawa', 'mahasiswa:id,identifier,name'])->latest();
 
         if ($status) {
             $query->where('status', $status);
         }
 
-        return $query->get()->each(fn (SkVerification $sk) => $this->appendFileUrl($sk));
+        return $query->get()->each(fn (SkVerification $sk) => $this->appendMeta($sk));
     }
 
     public function getDetail(SkVerification $sk): SkVerification
     {
-        $loaded = $sk->load(['ormawa', 'verifier']);
-        $this->appendFileUrl($loaded);
+        $loaded = $sk->load(['ormawa', 'verifier', 'mahasiswa:id,identifier,name']);
+        $this->appendMeta($loaded);
 
         return $loaded;
     }
@@ -156,8 +160,8 @@ class SkVerificationService
             'verified_at' => now(),
         ]);
 
-        $fresh = $sk->fresh(['ormawa', 'verifier']);
-        $this->appendFileUrl($fresh);
+        $fresh = $sk->fresh(['ormawa', 'verifier', 'mahasiswa:id,identifier,name']);
+        $this->appendMeta($fresh);
 
         return $fresh;
     }

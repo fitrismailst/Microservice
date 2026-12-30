@@ -461,7 +461,7 @@
                     <input
                         id="adminSkSearch"
                         type="search"
-                        placeholder="Cari NIM, Ormawa, atau periode..."
+                        placeholder="Cari nama, NIM, Ormawa, atau periode..."
                         class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-700/15"
                     >
                     <label class="sr-only" for="adminSkStatusFilter">Filter status SK</label>
@@ -1284,7 +1284,9 @@
         function renderAdminSkList() {
             const searchTerm = el.adminSkSearch.value.trim().toLocaleLowerCase('id');
             const list = adminSkRecords.filter((sk) => {
+                const namaMahasiswa = sk.nama_mahasiswa || sk.mahasiswa?.name || '';
                 const searchableText = [
+                    namaMahasiswa,
                     sk.nim,
                     window.getProdiFromNim?.(sk.nim),
                     sk.ormawa?.nama_ormawa,
@@ -1307,58 +1309,79 @@
             }
 
             el.adminSkList.innerHTML = `
-                <table class="w-full min-w-[880px] text-left text-sm">
-                    <thead>
-                        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-                            <th class="px-4 py-3">Mahasiswa</th>
-                            <th class="px-4 py-3">Ormawa</th>
-                            <th class="px-4 py-3">Periode</th>
-                            <th class="px-4 py-3">Dokumen</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Ubah Status & Catatan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        ${list.map((sk) => {
-                            const ormawa = sk.ormawa?.nama_ormawa || `Ormawa #${sk.ormawa_id}`;
-                            const singkatan = sk.ormawa?.singkatan ? ` (${sk.ormawa.singkatan})` : '';
-                            const skFileAvailable = sk.file_sk_available !== false && Boolean(sk.file_sk_path || sk.file_sk_url);
-                            const pdfLink = skFileAvailable
-                                ? `<div class="flex flex-wrap gap-1.5">
-                                        <button type="button" data-admin-sk-preview="${escapeHtml(sk.id)}" class="inline-flex cursor-pointer items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">Preview PDF</button>
-                                        <button type="button" data-admin-sk-download="${escapeHtml(sk.id)}" class="inline-flex cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">Unduh</button>
-                                   </div>`
-                                : `<div class="max-w-[11rem] rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800"><span class="font-semibold">File PDF tidak ditemukan di server.</span> Tolak pengajuan ini dengan catatan agar mahasiswa mengunggah ulang.</div>`;
-                            return `
-                                <tr class="align-top">
-                                    <td class="px-4 py-4">
-                                        <p class="font-semibold text-slate-900">${escapeHtml(sk.nim || '-')}</p>
-                                        ${window.getProdiFromNim?.(sk.nim) ? `<p class="mt-0.5 text-xs font-medium text-indigo-700">${escapeHtml(window.getProdiFromNim(sk.nim))}</p>` : ''}
-                                        <p class="mt-1 text-xs text-slate-500">Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
-                                    </td>
-                                    <td class="px-4 py-4 text-slate-700">${escapeHtml(ormawa + singkatan)}</td>
-                                    <td class="px-4 py-4 text-slate-700">${escapeHtml(sk.periode || '-')}</td>
-                                    <td class="px-4 py-4">${pdfLink}</td>
-                                    <td class="px-4 py-4">${skStatusBadgeHtml(sk.status)}</td>
-                                    <td class="px-4 py-4">
-                                        <form data-admin-sk-form data-sk-id="${escapeHtml(sk.id)}" class="min-w-64 space-y-2">
-                                            <label class="sr-only" for="status-sk-${escapeHtml(sk.id)}">Status baru</label>
-                                            <select id="status-sk-${escapeHtml(sk.id)}" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">
-                                                <option value="">Pilih status</option>
-                                                <option value="approved">approved (Setujui)</option>
-                                                <option value="rejected">rejected (Tolak)</option>
-                                                <option value="revoked">revoked (Cabut)</option>
-                                            </select>
-                                            <label class="sr-only" for="catatan-sk-${escapeHtml(sk.id)}">Catatan admin</label>
-                                            <textarea id="catatan-sk-${escapeHtml(sk.id)}" name="catatan_admin" rows="2" placeholder="Catatan (opsional)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">${escapeHtml(sk.catatan_admin || '')}</textarea>
-                                            <button type="submit" class="w-full cursor-pointer rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan Status</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('')}
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full min-w-[1120px] border-collapse text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                                <th class="w-14 px-3 py-3.5 text-center whitespace-nowrap">No</th>
+                                <th class="min-w-[190px] px-4 py-3.5 whitespace-nowrap">Nama Mahasiswa</th>
+                                <th class="min-w-[140px] px-4 py-3.5 whitespace-nowrap">NIM</th>
+                                <th class="min-w-[180px] px-4 py-3.5 whitespace-nowrap">Ormawa</th>
+                                <th class="w-28 px-4 py-3.5 text-center whitespace-nowrap">Periode</th>
+                                <th class="w-36 px-4 py-3.5 whitespace-nowrap">Dokumen</th>
+                                <th class="w-28 px-4 py-3.5 text-center whitespace-nowrap">Status</th>
+                                <th class="min-w-[260px] px-4 py-3.5 whitespace-nowrap">Ubah Status &amp; Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            ${list.map((sk, idx) => {
+                                const namaMahasiswa = sk.nama_mahasiswa || sk.mahasiswa?.name || '-';
+                                const prodi = window.getProdiFromNim?.(sk.nim);
+                                const ormawaNama = sk.ormawa?.nama_ormawa || `Ormawa #${sk.ormawa_id}`;
+                                const singkatan = sk.ormawa?.singkatan || '';
+                                const skFileAvailable = sk.file_sk_available !== false && Boolean(sk.file_sk_path || sk.file_sk_url);
+                                const pdfLink = skFileAvailable
+                                    ? `<div class="flex flex-col gap-1.5">
+                                            <button type="button" data-admin-sk-preview="${escapeHtml(sk.id)}" class="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60">Preview PDF</button>
+                                            <button type="button" data-admin-sk-download="${escapeHtml(sk.id)}" class="inline-flex w-full cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">Unduh</button>
+                                       </div>`
+                                    : `<div class="max-w-[10rem] rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-snug text-amber-800"><span class="font-semibold">File PDF tidak ditemukan.</span> Tolak dengan catatan agar unggah ulang.</div>`;
+                                return `
+                                    <tr class="align-top transition hover:bg-slate-50/70">
+                                        <td class="px-3 py-4 text-center text-xs font-semibold tabular-nums text-slate-500">
+                                            ${idx + 1}
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <p class="font-semibold leading-snug text-slate-900">${escapeHtml(namaMahasiswa)}</p>
+                                            <p class="mt-1 text-[11px] whitespace-nowrap text-slate-400">Diajukan ${escapeHtml(window.formatDate(sk.created_at))}</p>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <p class="font-mono text-xs font-semibold whitespace-nowrap text-slate-800">${escapeHtml(sk.nim || '-')}</p>
+                                            ${prodi ? `<p class="mt-1 text-[11px] font-medium whitespace-nowrap text-indigo-700">${escapeHtml(prodi)}</p>` : ''}
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <p class="text-xs font-medium leading-snug text-slate-800">${escapeHtml(ormawaNama)}</p>
+                                            ${singkatan ? `<span class="mt-1 inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600">${escapeHtml(singkatan)}</span>` : ''}
+                                        </td>
+                                        <td class="px-4 py-4 text-center text-xs font-medium tabular-nums whitespace-nowrap text-slate-700">
+                                            ${escapeHtml(sk.periode || '-')}
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            ${pdfLink}
+                                        </td>
+                                        <td class="px-4 py-4 text-center whitespace-nowrap">
+                                            ${skStatusBadgeHtml(sk.status)}
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <form data-admin-sk-form data-sk-id="${escapeHtml(sk.id)}" class="space-y-2">
+                                                <label class="sr-only" for="status-sk-${escapeHtml(sk.id)}">Status baru</label>
+                                                <select id="status-sk-${escapeHtml(sk.id)}" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">
+                                                    <option value="">Pilih status</option>
+                                                    <option value="approved">approved (Setujui)</option>
+                                                    <option value="rejected">rejected (Tolak)</option>
+                                                    <option value="revoked">revoked (Cabut)</option>
+                                                </select>
+                                                <label class="sr-only" for="catatan-sk-${escapeHtml(sk.id)}">Catatan admin</label>
+                                                <textarea id="catatan-sk-${escapeHtml(sk.id)}" name="catatan_admin" rows="2" placeholder="Catatan (opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20">${escapeHtml(sk.catatan_admin || '')}</textarea>
+                                                <button type="submit" class="w-full cursor-pointer rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60">Simpan Status</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
             `;
         }
 
